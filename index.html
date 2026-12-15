@@ -611,7 +611,7 @@
           </div>
         </div>
 
-        <!-- Top Layer: High-DPI Peelable Vinyl Sticker Canvas -->
+        <!-- Top Layer: High-DPI Peelable Sticker Canvas -->
         <canvas id="peelCanvas"></canvas>
       </div>
 
@@ -660,15 +660,15 @@
     const STICKER_PALETTE = ["#B8432E", "#285245", "#274675", "#C98E2B", "#1C1B18"];
 
     // =========================================================
-    // 2. WARM COTTON PAPER PEEL & CALM FESTIVE CONFETTI AUDIO
+    // 2. REALISTIC SOFT PAPER TEAR & CALM FESTIVE CONFETTI AUDIO
     // =========================================================
     class PeelAudioEngine {
       constructor() {
         this.ctx = null;
-        this.warmPaperBuffer = null;
+        this.paperTearBuffer = null;
+        this.softFlutterBuffer = null;
         this.lastPeelSoundTime = 0;
         this.isMuted = false;
-        this.stepIndex = 0;
       }
 
       toggleMute() {
@@ -687,25 +687,37 @@
           if (!AudioCtx) return;
           this.ctx = new AudioCtx();
 
-          // Generate 2-second velvet/pink-brown noise buffer for soft cotton paper fiber sound
           const sampleRate = this.ctx.sampleRate;
-          const length = Math.floor(sampleRate * 2.0);
-          this.warmPaperBuffer = this.ctx.createBuffer(1, length, sampleRate);
-          const data = this.warmPaperBuffer.getChannelData(0);
+          const length = Math.floor(sampleRate * 2.5);
 
-          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0;
+          // Buffer 1: Realistic organic paper fiber tear (bursty micro-fibers, warm body, zero shrill hiss)
+          this.paperTearBuffer = this.ctx.createBuffer(1, length, sampleRate);
+          const tearData = this.paperTearBuffer.getChannelData(0);
+
+          // Buffer 2: Smooth paper flutter for confetti release
+          this.softFlutterBuffer = this.ctx.createBuffer(1, length, sampleRate);
+          const flutterData = this.softFlutterBuffer.getChannelData(0);
+
+          let lp = 0;
+          let fiberEnv = 0;
+          let fiberTimer = 0;
+
           for (let i = 0; i < length; i++) {
             const white = Math.random() * 2 - 1;
-            // Paul Kellet's warm pink-noise filter (smooth, non-harsh spectrum)
-            b0 = 0.99886 * b0 + white * 0.0555179;
-            b1 = 0.99332 * b1 + white * 0.0750759;
-            b2 = 0.96900 * b2 + white * 0.1538520;
-            b3 = 0.86650 * b3 + white * 0.3104856;
-            b4 = 0.55000 * b4 + white * 0.5329522;
-            b5 = -0.7616 * b5 - white * 0.0168980;
-            // Gentle organic paper fiber modulation
-            const fiber = (b0 + b1 + b2 + b3 + b4 + b5 + white * 0.5362) * 0.045;
-            data[i] = fiber;
+
+            // Gentle low-pass smoothing to remove harsh high frequencies
+            lp = lp + 0.16 * (white - lp);
+
+            // Simulate natural paper fibers snapping sequentially as paper tears
+            if (fiberTimer <= 0) {
+              // Random short bursts (3ms - 14ms) separated by tiny fiber gaps
+              fiberTimer = Math.floor(sampleRate * (0.003 + Math.random() * 0.011));
+              fiberEnv = Math.random() > 0.25 ? (0.35 + Math.random() * 0.65) : 0.06;
+            }
+            fiberTimer--;
+
+            tearData[i] = lp * fiberEnv * 1.65;
+            flutterData[i] = lp * 0.85;
           }
         }
         if (this.ctx.state === "suspended") {
@@ -719,7 +731,7 @@
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(523.25, now); // Soft C5
+        osc.frequency.setValueAtTime(523.25, now);
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.linearRampToValueAtTime(0.04, now + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
@@ -729,66 +741,55 @@
         osc.stop(now + 0.15);
       }
 
-      // Warm, calm cotton-paper tear + subtle harmonic shimmer matching the confetti chime
+      // Realistic, warm paper tear sound (no synth notes, no shrill frequencies)
       playPeelGrain(deltaProgress, currentProgress) {
         if (this.isMuted) return;
         this.init();
-        if (!this.ctx || !this.warmPaperBuffer) return;
+        if (!this.ctx || !this.paperTearBuffer) return;
 
         const now = this.ctx.currentTime;
-        // 58ms smooth cadence so consecutive grains blend into a silky paper rustle
-        if (now - this.lastPeelSoundTime < 0.058) return;
+        // 48ms overlapping paper-rip grains for natural continuous tearing feel
+        if (now - this.lastPeelSoundTime < 0.048) return;
         this.lastPeelSoundTime = now;
 
-        const intensity = Math.min(1, Math.max(0.25, deltaProgress * 42));
-        const duration = 0.11 + Math.random() * 0.04;
+        const speed = Math.min(1, Math.max(0.28, deltaProgress * 46));
+        const duration = 0.085 + Math.random() * 0.045;
 
-        // 1. Warm mid-low paper fiber rustle (no piercing highs)
         const src = this.ctx.createBufferSource();
-        src.buffer = this.warmPaperBuffer;
-        const offset = Math.random() * 1.6;
+        src.buffer = this.paperTearBuffer;
+        const offset = Math.random() * 2.0;
 
-        const bpFilter = this.ctx.createBiquadFilter();
-        bpFilter.type = "bandpass";
-        // Warm frequency range (520Hz - 880Hz) like tearing thick cotton envelope paper
-        bpFilter.frequency.setValueAtTime(520 + currentProgress * 320 + Math.random() * 90, now);
-        bpFilter.Q.setValueAtTime(1.35, now);
+        // 1. Cut sub-rumble below 240Hz
+        const hpFilter = this.ctx.createBiquadFilter();
+        hpFilter.type = "highpass";
+        hpFilter.frequency.setValueAtTime(240, now);
 
+        // 2. Warm woody/paper resonance around 950Hz - 1350Hz (the authentic "kertas sobek" body)
+        const paperBody = this.ctx.createBiquadFilter();
+        paperBody.type = "peaking";
+        paperBody.frequency.setValueAtTime(980 + currentProgress * 260 + Math.random() * 140, now);
+        paperBody.Q.setValueAtTime(1.6, now);
+        paperBody.gain.setValueAtTime(8.5, now);
+
+        // 3. Strict low-pass roll-off at 2400Hz so it NEVER sounds tinny/cempreng
         const lpFilter = this.ctx.createBiquadFilter();
         lpFilter.type = "lowpass";
-        lpFilter.frequency.setValueAtTime(1350, now);
+        lpFilter.frequency.setValueAtTime(2400, now);
+        lpFilter.Q.setValueAtTime(0.7, now);
 
-        const paperGain = this.ctx.createGain();
-        const peakPaper = 0.24 * intensity;
-        paperGain.gain.setValueAtTime(0.0008, now);
-        paperGain.gain.linearRampToValueAtTime(peakPaper, now + 0.025);
-        paperGain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        const gain = this.ctx.createGain();
+        const peakGain = 0.34 * speed;
+        gain.gain.setValueAtTime(0.0008, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + 0.016);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
 
-        src.connect(bpFilter);
-        bpFilter.connect(lpFilter);
-        lpFilter.connect(paperGain);
-        paperGain.connect(this.ctx.destination);
+        src.connect(hpFilter);
+        hpFilter.connect(paperBody);
+        paperBody.connect(lpFilter);
+        lpFilter.connect(gain);
+        gain.connect(this.ctx.destination);
 
         src.start(now, offset, duration);
-
-        // 2. Whisper-quiet tactile harmonic note (C Major 9th palette) for ASMR satisfaction
-        const scaleNotes = [261.63, 329.63, 392.00, 493.88, 587.33]; // C4, E4, G4, B4, D5
-        const noteFreq = scaleNotes[this.stepIndex % scaleNotes.length];
-        this.stepIndex++;
-
-        const osc = this.ctx.createOscillator();
-        const noteGain = this.ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(noteFreq, now);
-
-        noteGain.gain.setValueAtTime(0.0003, now);
-        noteGain.gain.linearRampToValueAtTime(0.014 * intensity, now + 0.02);
-        noteGain.gain.exponentialRampToValueAtTime(0.0003, now + 0.16);
-
-        osc.connect(noteGain);
-        noteGain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.17);
       }
 
       // Festive yet calm celebration sound when confetti bursts
@@ -799,13 +800,13 @@
 
         const now = this.ctx.currentTime;
 
-        // 1. Soft paper confetti flutter burst (warm filtered noise)
-        if (this.warmPaperBuffer) {
+        // 1. Soft paper confetti flutter burst
+        if (this.softFlutterBuffer) {
           const flutterSrc = this.ctx.createBufferSource();
-          flutterSrc.buffer = this.warmPaperBuffer;
+          flutterSrc.buffer = this.softFlutterBuffer;
           const bp = this.ctx.createBiquadFilter();
           bp.type = "bandpass";
-          bp.frequency.setValueAtTime(950, now);
+          bp.frequency.setValueAtTime(900, now);
           bp.Q.setValueAtTime(1.0, now);
 
           const fGain = this.ctx.createGain();
@@ -1346,7 +1347,7 @@
       const ease = isDragging ? 0.14 : 0.09;
       currentDepth += (targetDepth - currentDepth) * ease;
 
-      // Play warm cotton-paper sound whenever peel advances forward
+      // Play realistic paper tear sound whenever peel advances forward
       const deltaDepth = currentDepth - lastSoundDepth;
       if (deltaDepth > 0.004) {
         peelSound.playPeelGrain(deltaDepth, currentDepth);
@@ -1460,7 +1461,6 @@
       targetDepth = 0;
       strokeStartDepth = 0;
       lastSoundDepth = 0;
-      peelSound.stepIndex = 0;
       dragOrigin = { x: W, y: H };
       if (animFrameId) {
         cancelAnimationFrame(animFrameId);
