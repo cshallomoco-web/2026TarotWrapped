@@ -3,7 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 Tarot Wrapped by @hallomoco</title>
+  <title>Hallomoco made you a wrapped messages of 2026</title>
+
+  <!-- Open Graph / WhatsApp / Social Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="2026 Tarot Wrapped by @hallomoco" />
+  <meta property="og:title" content="Hallomoco made you a wrapped messages of 2026" />
+  <meta property="og:description" content="2026 is almost over, don't let it slip away without a meaningful message. Peel the seal to reveal your personal tarot reading." />
+  <meta name="description" content="2026 is almost over, don't let it slip away without a meaningful message. Peel the seal to reveal your personal tarot reading." />
+
+  <!-- Twitter Card Preview -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Hallomoco made you a wrapped messages of 2026" />
+  <meta name="twitter:description" content="2026 is almost over, don't let it slip away without a meaningful message. Peel the seal to reveal your personal tarot reading." />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Fraunces untuk judul header & Cormorant Garamond untuk body/stiker -->
@@ -261,6 +274,14 @@
       white-space: nowrap;
     }
 
+    .share-note {
+      margin-top: 0.5rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.66rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
     /* Card Stage */
     .stage-wrapper {
       display: flex;
@@ -463,21 +484,24 @@
       <div class="field">
         <label>Warna Stiker Segel</label>
         <div class="color-swatches" id="swatchList">
-          <button type="button" class="swatch active" data-color="#B8432E" style="background:#B8432E;" aria-label="Terracotta"></button>
-          <button type="button" class="swatch" data-color="#285245" style="background:#285245;" aria-label="Forest Ink"></button>
-          <button type="button" class="swatch" data-color="#274675" style="background:#274675;" aria-label="Risograph Blue"></button>
-          <button type="button" class="swatch" data-color="#C98E2B" style="background:#C98E2B;" aria-label="Ochre"></button>
-          <button type="button" class="swatch" data-color="#1C1B18" style="background:#1C1B18;" aria-label="Charcoal"></button>
+          <button type="button" class="swatch active" data-idx="0" data-color="#B8432E" style="background:#B8432E;" aria-label="Terracotta"></button>
+          <button type="button" class="swatch" data-idx="1" data-color="#285245" style="background:#285245;" aria-label="Forest Ink"></button>
+          <button type="button" class="swatch" data-idx="2" data-color="#274675" style="background:#274675;" aria-label="Risograph Blue"></button>
+          <button type="button" class="swatch" data-idx="3" data-color="#C98E2B" style="background:#C98E2B;" aria-label="Ochre"></button>
+          <button type="button" class="swatch" data-idx="4" data-color="#1C1B18" style="background:#1C1B18;" aria-label="Charcoal"></button>
         </div>
       </div>
 
-      <button type="button" class="btn" id="generateLinkBtn">Buat Link Untuk Penerima</button>
+      <button type="button" class="btn" id="generateLinkBtn">Buat Link Singkat Untuk Penerima</button>
 
       <div class="share-output" id="shareOutput">
-        <div style="font-family:'IBM Plex Mono', monospace; font-size:0.72rem; font-weight:600;">Link Khusus Penerima (Mode Terkunci):</div>
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:0.72rem; font-weight:600;">Link Singkat Penerima (Mode Terkunci):</div>
         <div class="share-url-row">
           <input type="text" id="shareUrlInput" readonly />
           <button type="button" class="btn btn-secondary" id="copyBtn">Salin</button>
+        </div>
+        <div class="share-note">
+          Saat dikirim di WhatsApp, otomatis muncul preview: <strong>"Hallomoco made you a wrapped messages of 2026"</strong>.
         </div>
       </div>
     </section>
@@ -528,7 +552,7 @@
 
   <script>
     // =========================================================
-    // 1. 22 MAJOR ARCANA DECK DATA
+    // 1. 22 MAJOR ARCANA DECK DATA & PALETTE
     // =========================================================
     const MAJOR_ARCANA = [
       { num: "0", title: "THE FOOL", symbol: "☀", label: "0 — The Fool (Awal Baru)", msg: "Tahun 2026 mengajakmu melangkah ke ruang baru tanpa beban lama. Berani mulai dari nol adalah kekuatanmu." },
@@ -555,37 +579,88 @@
       { num: "XXI", title: "THE WORLD", symbol: "◎", label: "XXI — The World (Pencapaian)", msg: "Satu siklus besar tuntas dengan manis. Kamu siap menutup tahun dengan rasa syukur dan babak baru." }
     ];
 
+    const STICKER_PALETTE = ["#B8432E", "#285245", "#274675", "#C98E2B", "#1C1B18"];
+
     // =========================================================
-    // 2. STATE & RECEIVER LOCK LOGIC
+    // 2. COMPACT URL ENCODER/DECODER & RECEIVER LOCK LOGIC
     // =========================================================
     const HARDCODED_BRAND = "2026 tarot wrapped by @hallomoco";
-    const params = new URLSearchParams(window.location.search);
-    const isReceiverMode = params.get("mode") === "receive" && params.has("d");
 
-    const defaultCard = MAJOR_ARCANA[17]; // XVII - The Star
+    const defaultIdx = 17; // XVII - The Star
+    const defaultCard = MAJOR_ARCANA[defaultIdx];
     const state = {
+      cardIdx: defaultIdx,
+      colorIdx: 0,
       to: "Nadia",
       numeral: defaultCard.num,
       title: defaultCard.title,
       symbol: defaultCard.symbol,
       message: defaultCard.msg,
       from: "@hallomoco",
-      stickerColor: "#B8432E"
+      stickerColor: STICKER_PALETTE[0]
     };
 
-    function encodePayload(obj) {
-      const json = JSON.stringify(obj);
-      return btoa(unescape(encodeURIComponent(json)));
+    // URL-safe Base64 compact array serializer: [cardIdx, colorIdx, to, from, customMsgOrEmpty]
+    function encodeCompactPayload(s) {
+      const defaultMsg = MAJOR_ARCANA[s.cardIdx].msg;
+      // Omit message in URL if unchanged from card's default to keep link super short!
+      const msgDiff = s.message.trim() === defaultMsg.trim() ? "" : s.message.trim();
+      const fromDiff = s.from.trim() === "@hallomoco" ? "" : s.from.trim();
+      const packed = JSON.stringify([s.cardIdx, s.colorIdx, s.to, fromDiff, msgDiff]);
+      return btoa(unescape(encodeURIComponent(packed)))
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
     }
 
-    function decodePayload(str) {
+    function decodeCompactPayload(hashToken) {
       try {
-        const json = decodeURIComponent(escape(atob(str)));
-        return JSON.parse(json);
+        let b64 = hashToken.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const arr = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        if (!Array.isArray(arr) || arr.length < 3) return null;
+        const cIdx = Math.max(0, Math.min(21, Number(arr[0]) || 0));
+        const colIdx = Math.max(0, Math.min(4, Number(arr[1]) || 0));
+        const card = MAJOR_ARCANA[cIdx];
+        return {
+          cardIdx: cIdx,
+          colorIdx: colIdx,
+          to: arr[2] || "Kamu",
+          from: arr[3] || "@hallomoco",
+          message: arr[4] ? arr[4] : card.msg,
+          numeral: card.num,
+          title: card.title,
+          symbol: card.symbol,
+          stickerColor: STICKER_PALETTE[colIdx]
+        };
       } catch (e) {
         return null;
       }
     }
+
+    // Check compact hash (#r=...) or legacy query (?mode=receive&d=...)
+    const hashStr = window.location.hash;
+    const params = new URLSearchParams(window.location.search);
+    let decodedData = null;
+
+    if (hashStr.startsWith("#r=")) {
+      decodedData = decodeCompactPayload(hashStr.slice(3));
+    } else if (params.get("mode") === "receive" && params.has("d")) {
+      try {
+        const legacy = JSON.parse(decodeURIComponent(escape(atob(params.get("d")))));
+        decodedData = {
+          to: legacy.to || "Kamu",
+          numeral: legacy.numeral || defaultCard.num,
+          title: legacy.title || defaultCard.title,
+          symbol: legacy.symbol || defaultCard.symbol,
+          message: legacy.message || "",
+          from: legacy.from || "@hallomoco",
+          stickerColor: legacy.stickerColor || STICKER_PALETTE[0]
+        };
+      } catch (e) {}
+    }
+
+    const isReceiverMode = Boolean(decodedData);
 
     if (isReceiverMode) {
       document.body.classList.remove("creator-mode");
@@ -594,17 +669,7 @@
       if (editorEl) editorEl.remove();
 
       document.getElementById("modeBadge").textContent = "SEALED TAROT READING • 2026";
-
-      const decoded = decodePayload(params.get("d"));
-      if (decoded) {
-        state.to = decoded.to || "Kamu";
-        state.numeral = decoded.numeral || defaultCard.num;
-        state.title = decoded.title || defaultCard.title;
-        state.symbol = decoded.symbol || defaultCard.symbol;
-        state.message = decoded.message || "";
-        state.from = decoded.from || "@hallomoco";
-        state.stickerColor = decoded.stickerColor || "#B8432E";
-      }
+      Object.assign(state, decodedData);
     }
 
     // =========================================================
@@ -632,7 +697,7 @@
         const opt = document.createElement("option");
         opt.value = index;
         opt.textContent = card.label;
-        if (index === 17) opt.selected = true;
+        if (index === defaultIdx) opt.selected = true;
         cardSelect.appendChild(opt);
       });
 
@@ -645,7 +710,9 @@
       });
 
       cardSelect.addEventListener("change", (e) => {
-        const selected = MAJOR_ARCANA[Number(e.target.value)];
+        const idx = Number(e.target.value);
+        const selected = MAJOR_ARCANA[idx];
+        state.cardIdx = idx;
         state.numeral = selected.num;
         state.title = selected.title;
         state.symbol = selected.symbol;
@@ -668,20 +735,20 @@
         btn.addEventListener("click", () => {
           swatches.forEach((s) => s.classList.remove("active"));
           btn.classList.add("active");
+          state.colorIdx = Number(btn.dataset.idx);
           state.stickerColor = btn.dataset.color;
           resetPeel();
         });
       });
 
       document.getElementById("generateLinkBtn").addEventListener("click", () => {
-        const encoded = encodePayload(state);
-        const url = new URL(window.location.href.split("?")[0]);
-        url.searchParams.set("mode", "receive");
-        url.searchParams.set("d", encoded);
+        const token = encodeCompactPayload(state);
+        const baseUrl = window.location.href.split("#")[0].split("?")[0];
+        const shortUrl = `${baseUrl}#r=${token}`;
 
         const shareBox = document.getElementById("shareOutput");
         const shareInput = document.getElementById("shareUrlInput");
-        shareInput.value = url.toString();
+        shareInput.value = shortUrl;
         shareBox.classList.add("visible");
       });
 
@@ -787,12 +854,9 @@
     const canvas = document.getElementById("peelCanvas");
     const ctx = canvas.getContext("2d");
 
-    // Logical dimensions matching CSS (.card-container)
     const W = 340;
     const H = 500;
     const MAX_DIAG = Math.hypot(W, H);
-
-    // High-DPI scale (minimum 2x so text is razor-sharp on all screens)
     const DPR = Math.max(window.devicePixelRatio || 1, 2);
 
     canvas.width = W * DPR;
@@ -801,7 +865,6 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
-    // High-DPI Offscreen Buffer for crisp sticker artwork
     const stickerBuffer = document.createElement("canvas");
     stickerBuffer.width = W * DPR;
     stickerBuffer.height = H * DPR;
@@ -828,11 +891,9 @@
       sCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
       sCtx.clearRect(0, 0, W, H);
 
-      // Base vinyl sticker background
       sCtx.fillStyle = state.stickerColor;
       sCtx.fillRect(0, 0, W, H);
 
-      // Subtle crisp paper grain lines
       sCtx.strokeStyle = "rgba(255, 255, 255, 0.06)";
       sCtx.lineWidth = 0.75;
       for (let y = 0; y < H; y += 5) {
@@ -842,18 +903,15 @@
         sCtx.stroke();
       }
 
-      // Crisp inner frame
       sCtx.strokeStyle = "#FBF9F4";
       sCtx.lineWidth = 1.5;
       sCtx.strokeRect(16, 16, W - 32, H - 32);
 
-      // Top header text on sticker
       sCtx.fillStyle = "#FBF9F4";
       sCtx.font = "600 13px 'Cormorant Garamond', serif";
       sCtx.textAlign = "center";
       sCtx.fillText("CONFIDENTIAL READING • DO NOT BEND", W / 2, 46);
 
-      // Center emblem circle
       sCtx.beginPath();
       sCtx.arc(W / 2, H / 2 - 20, 72, 0, Math.PI * 2);
       sCtx.strokeStyle = "#FBF9F4";
@@ -863,7 +921,6 @@
       sCtx.font = "44px serif";
       sCtx.fillText("✦", W / 2, H / 2 - 6);
 
-      // Recipient label
       sCtx.font = "bold 22px 'Cormorant Garamond', serif";
       sCtx.fillText(`Untuk: ${state.to}`, W / 2, H / 2 + 86);
 
@@ -871,12 +928,10 @@
       sCtx.fillStyle = "rgba(251, 249, 244, 0.92)";
       sCtx.fillText("[ TARIK PERLAHAN UNTUK MENGELUPAS ]", W / 2, H / 2 + 114);
 
-      // Hardcoded brand at bottom of sticker
       sCtx.fillStyle = "#FBF9F4";
       sCtx.font = "600 13.5px 'Cormorant Garamond', serif";
       sCtx.fillText(HARDCODED_BRAND, W / 2, H - 28);
 
-      // Corner peel tab indicator (bottom-right)
       sCtx.fillStyle = "rgba(251, 249, 244, 0.3)";
       sCtx.beginPath();
       sCtx.moveTo(W - 44, H);
@@ -936,7 +991,6 @@
       const midY = dragOrigin.y + ny * foldDist;
       const angle = Math.atan2(ny, nx);
 
-      // 1. Remaining unpeeled sticker
       ctx.save();
       ctx.translate(midX, midY);
       ctx.rotate(angle);
@@ -948,7 +1002,6 @@
       ctx.drawImage(stickerBuffer, 0, 0, W, H);
       ctx.restore();
 
-      // 2. Drop shadow cast onto revealed Tarot card beneath
       ctx.save();
       ctx.translate(midX, midY);
       ctx.rotate(angle);
@@ -960,7 +1013,6 @@
       ctx.fillRect(-shadowWidth, -H * 3, shadowWidth, H * 6);
       ctx.restore();
 
-      // 3. Curled vinyl backing flap
       ctx.save();
       ctx.translate(midX, midY);
       ctx.rotate(angle);
@@ -1210,7 +1262,6 @@
       link.click();
     });
 
-    // Ensure Google Fonts finish loading before first crisp canvas draw
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => drawSticker());
     } else {
