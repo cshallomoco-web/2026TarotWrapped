@@ -6,8 +6,8 @@
   <title>2026 Tarot Wrapped by @hallomoco</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Font baru: Cormorant Garamond (Editorial Klasik) & IBM Plex Mono (Arsip Cetak) -->
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <!-- Fraunces untuk judul header (kotak merah) & Cormorant Garamond untuk body/stiker (kotak biru & hijau) -->
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Fraunces:opsz,wght@9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
       --paper: #F4EFE6;
@@ -31,7 +31,7 @@
       background-image: radial-gradient(rgba(28, 27, 24, 0.08) 1px, transparent 0);
       background-size: 18px 18px;
       color: var(--ink);
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: 'Cormorant Garamond', serif;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -52,6 +52,7 @@
 
     .issue-tag {
       display: inline-block;
+      font-family: 'IBM Plex Mono', monospace;
       font-size: 0.68rem;
       text-transform: uppercase;
       letter-spacing: 0.14em;
@@ -61,15 +62,17 @@
       margin-bottom: 0.75rem;
     }
 
+    /* Kotak Merah: Font Header tetap Fraunces */
     h1 {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(2.1rem, 4.5vw, 2.9rem);
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2rem, 4.2vw, 2.75rem);
       font-weight: 700;
-      letter-spacing: -0.01em;
-      line-height: 1.1;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
     }
 
     .sub-brand {
+      font-family: 'IBM Plex Mono', monospace;
       font-size: 0.78rem;
       color: var(--ink-muted);
       margin-top: 0.45rem;
@@ -114,8 +117,8 @@
     }
 
     .panel-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.45rem;
+      font-family: 'Fraunces', serif;
+      font-size: 1.35rem;
       font-weight: 700;
       margin-bottom: 1rem;
       padding-bottom: 0.5rem;
@@ -128,6 +131,7 @@
 
     label {
       display: block;
+      font-family: 'IBM Plex Mono', monospace;
       font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -139,9 +143,10 @@
     select,
     textarea {
       width: 100%;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.82rem;
-      padding: 0.6rem 0.75rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 0.55rem 0.75rem;
       background: var(--paper);
       border: var(--border);
       color: var(--ink);
@@ -185,7 +190,7 @@
       justify-content: center;
       gap: 0.5rem;
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -236,6 +241,7 @@
     }
 
     .share-url-row input {
+      font-family: 'IBM Plex Mono', monospace;
       font-size: 0.75rem;
       background: #fff;
     }
@@ -253,12 +259,15 @@
       align-items: center;
     }
 
+    /* Kotak Biru: Font disamakan dengan kotak hijau (Cormorant Garamond) */
     .peel-hint {
-      font-size: 0.74rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      font-weight: 600;
       color: var(--ink-muted);
       margin-bottom: 0.75rem;
       text-align: center;
-      min-height: 2.2em;
+      min-height: 1.6em;
     }
 
     .card-container {
@@ -298,6 +307,7 @@
     .tarot-top-meta {
       display: flex;
       justify-content: space-between;
+      font-family: 'IBM Plex Mono', monospace;
       font-size: 0.66rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -336,15 +346,18 @@
       letter-spacing: 0.02em;
     }
 
+    /* Kotak Biru: disamakan dengan kotak hijau (Cormorant Garamond) */
     .tarot-recipient {
-      font-size: 0.74rem;
-      font-weight: 600;
-      margin-bottom: 0.3rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
     }
 
+    /* Kotak Hijau */
     .tarot-message {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 1.12rem;
+      font-size: 1.14rem;
       font-weight: 500;
       line-height: 1.42;
       color: var(--ink);
@@ -359,6 +372,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-family: 'IBM Plex Mono', monospace;
       font-size: 0.63rem;
       letter-spacing: 0.03em;
     }
@@ -393,11 +407,14 @@
       margin-top: 1rem;
     }
 
+    /* Kotak Biru Bawah: disamakan dengan kotak hijau (Cormorant Garamond) */
     footer {
       margin-top: auto;
       padding-top: 2.5rem;
       text-align: center;
-      font-size: 0.72rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      font-weight: 600;
       color: var(--ink-muted);
     }
   </style>
@@ -449,7 +466,7 @@
       <button type="button" class="btn" id="generateLinkBtn">Buat Link Untuk Penerima</button>
 
       <div class="share-output" id="shareOutput">
-        <div style="font-size:0.72rem; font-weight:600;">Link Khusus Penerima (Mode Terkunci):</div>
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:0.72rem; font-weight:600;">Link Khusus Penerima (Mode Terkunci):</div>
         <div class="share-url-row">
           <input type="text" id="shareUrlInput" readonly />
           <button type="button" class="btn btn-secondary" id="copyBtn">Salin</button>
@@ -459,7 +476,7 @@
 
     <!-- INTERACTIVE PEEL-OFF CARD STAGE -->
     <section class="stage-wrapper">
-      <div class="peel-hint" id="peelHint">Tarik pelan dari sudut stiker untuk mengelupas segel ↓</div>
+      <div class="peel-hint" id="peelHint">Tarik perlahan dari sudut stiker berkali-kali untuk mengelupas segel ↓</div>
 
       <div class="card-container" id="cardContainer">
         <!-- Bottom Layer: Tarot Card -->
@@ -511,7 +528,7 @@
       { num: "II", title: "THE HIGH PRIESTESS", symbol: "☾", label: "II — The High Priestess (Intuisi)", msg: "Suara hatimu jauh lebih jernih tahun ini. Tidak semua hal perlu dijelaskan; cukup diam, amati, dan rasakan." },
       { num: "III", title: "THE EMPRESS", symbol: "✿", label: "III — The Empress (Pertumbuhan)", msg: "Fase merawat diri dan menikmati proses kreatif. Apa pun yang kamu tanam dengan sabar akan tumbuh subur." },
       { num: "IV", title: "THE EMPEROR", symbol: "♜", label: "IV — The Emperor (Struktur)", msg: "Tahun untuk membangun fondasi hidup yang kokoh, batas yang tegas, dan arah langkah yang lebih teratur." },
-      { num: "V", title: "THE HIEROPHANT", symbol: " keys", symbol: "⚷", label: "V — The Hierophant (Kebijaksanaan)", msg: "Belajar dari tradisi, mentor, atau nilai hidup yang benar-benar kamu pegang teguh di tengah bisingnya dunia." },
+      { num: "V", title: "THE HIEROPHANT", symbol: "⚷", label: "V — The Hierophant (Kebijaksanaan)", msg: "Belajar dari tradisi, mentor, atau nilai hidup yang benar-benar kamu pegang teguh di tengah bisingnya dunia." },
       { num: "VI", title: "THE LOVERS", symbol: "❦", label: "VI — The Lovers (Koneksi)", msg: "Pilihan hati yang selaras dan pertemuan dengan orang-orang yang membuatmu merasa pulang." },
       { num: "VII", title: "THE CHARIOT", symbol: "➹", label: "VII — The Chariot (Tekad)", msg: "Fokusmu melaju kencang. Kendalikan dua arah yang berlawanan dan tetap pegang kemudi tujuanmu." },
       { num: "VIII", title: "STRENGTH", symbol: "∞", label: "VIII — Strength (Keteguhan)", msg: "Kekuatanmu bukan lewat suara keras, melainkan ketenangan dan kelembutan saat menghadapi hari-hari berat." },
@@ -562,7 +579,6 @@
       }
     }
 
-    // Lock Receiver Mode: strip creator UI completely
     if (isReceiverMode) {
       document.body.classList.remove("creator-mode");
       document.body.classList.add("receiver-mode");
@@ -604,7 +620,6 @@
       const fromInput = document.getElementById("fromInput");
       const swatches = document.querySelectorAll(".swatch");
 
-      // Populate all 22 Major Arcana options
       MAJOR_ARCANA.forEach((card, index) => {
         const opt = document.createElement("option");
         opt.value = index;
@@ -673,35 +688,32 @@
     }
 
     // =========================================================
-    // 4. MULTI-STAGE SMOOTH VINYL PEEL-OFF PHYSICS (60FPS LERP)
+    // 4. GRADUAL MULTI-STAGE PEEL PHYSICS (FIXED CLIPPING & RESISTANCE)
     // =========================================================
     const canvas = document.getElementById("peelCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width;
     const H = canvas.height;
+    const MAX_DIAG = Math.hypot(W, H);
 
     const stickerBuffer = document.createElement("canvas");
     stickerBuffer.width = W;
     stickerBuffer.height = H;
     const sCtx = stickerBuffer.getContext("2d");
 
-    // Multi-stage peel state:
-    // User can peel partially, release, and continue peeling from where it stopped!
     let isDragging = false;
     let isPeeled = false;
     let animFrameId = null;
 
-    // Active drag corner
+    // Corner where peel started
     let dragOrigin = { x: W, y: H };
+    let hasStartedPeel = false;
 
-    // Smoothed physics coordinates vs target coordinates
-    let targetPos = { x: W, y: H };
-    let currentPos = { x: W, y: H };
-
-    // Resting anchor when user pauses mid-peel (so it doesn't snap shut)
-    let heldPos = { x: W, y: H };
-    let hasPartialPeel = false;
-    let currentPeelRatio = 0;
+    // Normalized peel depth along diagonal (0.0 = untouched, 1.0 = completely peeled off)
+    let currentDepth = 0;
+    let targetDepth = 0;
+    let strokeStartDepth = 0;
+    let pointerDownPos = { x: 0, y: 0 };
 
     function renderStickerBuffer() {
       sCtx.clearRect(0, 0, W, H);
@@ -725,9 +737,9 @@
       sCtx.lineWidth = 2;
       sCtx.strokeRect(16, 16, W - 32, H - 32);
 
-      // Top stamp
+      // Kotak Biru di Stiker: disamakan ke Cormorant Garamond
       sCtx.fillStyle = "#FBF9F4";
-      sCtx.font = "600 10.5px 'IBM Plex Mono', monospace";
+      sCtx.font = "600 13px 'Cormorant Garamond', serif";
       sCtx.textAlign = "center";
       sCtx.fillText("CONFIDENTIAL READING • DO NOT BEND", W / 2, 46);
 
@@ -742,20 +754,21 @@
       sCtx.fillText("✦", W / 2, H / 2 - 6);
 
       // Recipient label
-      sCtx.font = "bold 21px 'Cormorant Garamond', serif";
+      sCtx.font = "bold 22px 'Cormorant Garamond', serif";
       sCtx.fillText(`Untuk: ${state.to}`, W / 2, H / 2 + 86);
 
-      sCtx.font = "10.5px 'IBM Plex Mono', monospace";
-      sCtx.fillStyle = "rgba(251, 249, 244, 0.85)";
-      sCtx.fillText("[ TARIK PELAN UNTUK MENGELUPAS ]", W / 2, H / 2 + 114);
+      // Kotak Biru di Stiker: Cormorant Garamond
+      sCtx.font = "600 13.5px 'Cormorant Garamond', serif";
+      sCtx.fillStyle = "rgba(251, 249, 244, 0.9)";
+      sCtx.fillText("[ TARIK PERLAHAN UNTUK MENGELUPAS ]", W / 2, H / 2 + 114);
 
-      // Hardcoded brand at bottom of sticker
+      // Kotak Biru Bawah di Stiker: Cormorant Garamond
       sCtx.fillStyle = "#FBF9F4";
-      sCtx.font = "600 10.5px 'IBM Plex Mono', monospace";
-      sCtx.fillText(HARDCODED_BRAND, W / 2, H - 30);
+      sCtx.font = "600 13.5px 'Cormorant Garamond', serif";
+      sCtx.fillText(HARDCODED_BRAND, W / 2, H - 28);
 
       // Corner peel tab indicator (bottom-right)
-      sCtx.fillStyle = "rgba(251, 249, 244, 0.28)";
+      sCtx.fillStyle = "rgba(251, 249, 244, 0.3)";
       sCtx.beginPath();
       sCtx.moveTo(W - 44, H);
       sCtx.lineTo(W, H - 44);
@@ -768,7 +781,8 @@
       renderStickerBuffer();
       ctx.clearRect(0, 0, W, H);
 
-      if (isPeeled) {
+      if (isPeeled || currentDepth >= 0.99) {
+        isPeeled = true;
         canvas.classList.add("peeled-done");
         document.getElementById("peelHint").textContent = "Kartu 2026 Tarot Wrapped terbuka penuh ✦";
         return;
@@ -776,86 +790,93 @@
 
       canvas.classList.remove("peeled-done");
 
-      const dx = dragOrigin.x - currentPos.x;
-      const dy = dragOrigin.y - currentPos.y;
-      const dist = Math.hypot(dx, dy);
-
-      // Max diagonal across card is ~605px; require ~88% peel before detaching completely
-      const maxDiag = Math.hypot(W, H);
-      currentPeelRatio = Math.min(1, dist / (maxDiag * 0.88));
-
-      if (dist < 2) {
+      if (currentDepth <= 0.002) {
         ctx.drawImage(stickerBuffer, 0, 0);
         return;
       }
 
-      // Update hint dynamically to show gradual peel progress
-      const pct = Math.min(99, Math.round(currentPeelRatio * 100));
-      if (pct > 5) {
-        document.getElementById("peelHint").textContent =
-          `Terkelupas ${pct}% — tarik terus ke sudut seberang untuk membuka penuh`;
-      }
+      const pct = Math.min(99, Math.round(currentDepth * 100));
+      document.getElementById("peelHint").textContent =
+        `Segel terkelupas ${pct}% — tarik lagi perlahan untuk membuka bagian berikutnya`;
 
-      const nx = dx / dist;
-      const ny = dy / dist;
-      const midX = (dragOrigin.x + currentPos.x) / 2;
-      const midY = (dragOrigin.y + currentPos.y) / 2;
+      // Opposite corner target
+      const oppX = dragOrigin.x === 0 ? W : 0;
+      const oppY = dragOrigin.y === 0 ? H : 0;
+
+      // Unit vector pointing from dragOrigin INTO the card (toward oppCorner)
+      const vx = oppX - dragOrigin.x;
+      const vy = oppY - dragOrigin.y;
+      const vLen = Math.hypot(vx, vy);
+      const nx = vx / vLen;
+      const ny = vy / vLen;
+
+      // Fold crease position along the diagonal
+      // At depth = 0 -> crease is at dragOrigin (0% peeled)
+      // At depth = 1 -> crease reaches oppCorner (100% peeled)
+      const foldDist = currentDepth * vLen;
+      const midX = dragOrigin.x + nx * foldDist;
+      const midY = dragOrigin.y + ny * foldDist;
+
+      // Angle of unit vector pointing into the UNPEELED side
       const angle = Math.atan2(ny, nx);
 
-      // 1. Remaining unpeeled portion of sticker
+      // 1. Draw REMAINING UNPEELED STICKER (x >= 0 in rotated space, i.e., ahead of crease)
       ctx.save();
       ctx.translate(midX, midY);
       ctx.rotate(angle);
       ctx.beginPath();
-      ctx.rect(0, -H * 2.5, W * 3, H * 5);
+      ctx.rect(0, -H * 3, W * 4, H * 6);
       ctx.clip();
       ctx.rotate(-angle);
       ctx.translate(-midX, -midY);
       ctx.drawImage(stickerBuffer, 0, 0);
       ctx.restore();
 
-      // 2. Soft ambient shadow on revealed Tarot card beneath
+      // 2. Soft drop shadow cast onto the REVEALED Tarot card beneath (x < 0 in rotated space)
       ctx.save();
       ctx.translate(midX, midY);
       ctx.rotate(angle);
-      const shadowWidth = 34;
+      const shadowWidth = Math.min(36, 10 + foldDist * 0.15);
       const shadowGrad = ctx.createLinearGradient(-shadowWidth, 0, 0, 0);
       shadowGrad.addColorStop(0, "rgba(28, 27, 24, 0)");
-      shadowGrad.addColorStop(1, "rgba(28, 27, 24, 0.24)");
+      shadowGrad.addColorStop(1, "rgba(28, 27, 24, 0.25)");
       ctx.fillStyle = shadowGrad;
-      ctx.fillRect(-shadowWidth, -H * 2.5, shadowWidth, H * 5);
+      ctx.fillRect(-shadowWidth, -H * 3, shadowWidth, H * 6);
       ctx.restore();
 
-      // 3. Curled vinyl backing flap with realistic highlight gradient
+      // 3. Draw CURLED VINYL BACKING FLAP (flipped across crease onto x >= 0 side)
       ctx.save();
       ctx.translate(midX, midY);
       ctx.rotate(angle);
+      // Flap lies over the unpeeled region (x >= 0)
       ctx.beginPath();
-      ctx.rect(-W * 3, -H * 2.5, W * 3, H * 5);
+      ctx.rect(0, -H * 3, W * 4, H * 6);
       ctx.clip();
 
+      // Reflect across the crease line (x = 0)
       ctx.scale(-1, 1);
       ctx.rotate(-angle);
       ctx.translate(-midX, -midY);
 
+      // Only draw where sticker originally existed
       ctx.beginPath();
       ctx.rect(0, 0, W, H);
       ctx.clip();
 
-      // Matte adhesive backing base
-      ctx.fillStyle = "#E8E1D3";
+      // Matte paper adhesive backing color
+      ctx.fillStyle = "#EAE3D5";
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle sheen gradient along the fold crease
+      // Subtle cylindrical paper curl highlight near crease
       ctx.save();
       ctx.translate(midX, midY);
       ctx.rotate(angle);
-      const creaseGrad = ctx.createLinearGradient(0, 0, 45, 0);
-      creaseGrad.addColorStop(0, "rgba(255, 255, 255, 0.55)");
-      creaseGrad.addColorStop(0.4, "rgba(232, 225, 211, 0.1)");
-      creaseGrad.addColorStop(1, "rgba(28, 27, 24, 0.08)");
-      ctx.fillStyle = creaseGrad;
-      ctx.fillRect(0, -H * 2.5, 120, H * 5);
+      const curlGrad = ctx.createLinearGradient(-48, 0, 0, 0);
+      curlGrad.addColorStop(0, "rgba(28, 27, 24, 0.08)");
+      curlGrad.addColorStop(0.65, "rgba(255, 255, 255, 0.48)");
+      curlGrad.addColorStop(1, "rgba(215, 206, 190, 0.95)");
+      ctx.fillStyle = curlGrad;
+      ctx.fillRect(-140, -H * 3, 140, H * 6);
       ctx.restore();
 
       ctx.strokeStyle = "#1C1B18";
@@ -864,39 +885,26 @@
       ctx.restore();
     }
 
-    // Continuous smooth physics loop (damped interpolation)
     function physicsLoop() {
       if (isPeeled) return;
 
-      // Damping factor: smaller = slower, silkier inertia
-      const ease = isDragging ? 0.16 : 0.085;
-
-      currentPos.x += (targetPos.x - currentPos.x) * ease;
-      currentPos.y += (targetPos.y - currentPos.y) * ease;
+      // Silky damped easing
+      const ease = isDragging ? 0.14 : 0.09;
+      currentDepth += (targetDepth - currentDepth) * ease;
 
       drawSticker();
 
-      // Check if peeled past threshold (~86% of diagonal)
-      const dist = Math.hypot(dragOrigin.x - currentPos.x, dragOrigin.y - currentPos.y);
-      const maxDiag = Math.hypot(W, H);
-
-      if (!isDragging && dist / (maxDiag * 0.88) >= 0.86) {
-        // Slowly glide off the remaining edge
-        targetPos.x = dragOrigin.x === W ? -W * 1.3 : W * 2.3;
-        targetPos.y = dragOrigin.y === H ? -H * 1.3 : H * 2.3;
-
-        if (dist > maxDiag * 1.45) {
+      // Auto-finish only when peeled past 90%
+      if (!isDragging && currentDepth >= 0.90) {
+        targetDepth = 1.02;
+        if (currentDepth >= 0.995) {
           isPeeled = true;
           drawSticker();
           return;
         }
       }
 
-      const settled =
-        !isDragging &&
-        Math.hypot(targetPos.x - currentPos.x, targetPos.y - currentPos.y) < 0.4;
-
-      if (!settled || isDragging) {
+      if (isDragging || Math.abs(targetDepth - currentDepth) > 0.001) {
         animFrameId = requestAnimationFrame(physicsLoop);
       } else {
         animFrameId = null;
@@ -923,23 +931,19 @@
       if (isPeeled) return;
       isDragging = true;
       const pos = getPointerCoords(e);
+      pointerDownPos = pos;
 
-      // Only pick a new corner if no partial peel is currently active
-      if (!hasPartialPeel) {
+      if (!hasStartedPeel) {
+        hasStartedPeel = true;
         dragOrigin = {
           x: pos.x > W / 2 ? W : 0,
           y: pos.y > H / 2 ? H : 0
         };
-        currentPos = { x: dragOrigin.x, y: dragOrigin.y };
-        heldPos = { x: dragOrigin.x, y: dragOrigin.y };
       }
 
-      // Apply slight resistance so sticker doesn't jump instantaneously on click
-      targetPos = {
-        x: heldPos.x + (pos.x - heldPos.x) * 0.65,
-        y: heldPos.y + (pos.y - heldPos.y) * 0.65
-      };
-
+      strokeStartDepth = currentDepth;
+      // Tiny initial lift (3%) on touch so user sees corner curl immediately
+      targetDepth = Math.min(0.95, strokeStartDepth + 0.03);
       ensureLoopRunning();
     }
 
@@ -948,11 +952,24 @@
       e.preventDefault();
       const pos = getPointerCoords(e);
 
-      // Gradual weighted pull: moves slightly slower than finger for heavy vinyl feel
-      targetPos = {
-        x: pos.x,
-        y: pos.y
-      };
+      // Project finger movement along the peel diagonal direction
+      const oppX = dragOrigin.x === 0 ? W : 0;
+      const oppY = dragOrigin.y === 0 ? H : 0;
+      const nx = (oppX - dragOrigin.x) / MAX_DIAG;
+      const ny = (oppY - dragOrigin.y) / MAX_DIAG;
+
+      const deltaX = pos.x - pointerDownPos.x;
+      const deltaY = pos.y - pointerDownPos.y;
+      const projectedPull = deltaX * nx + deltaY * ny;
+
+      if (projectedPull > 0) {
+        // Resistance multiplier (0.42): 1 full swipe peels ~30-35% of the sticker,
+        // requiring 3-4 deliberate peels to open completely!
+        const addedDepth = (projectedPull / MAX_DIAG) * 0.42;
+        const maxPerStroke = Math.min(1.0, strokeStartDepth + 0.36);
+        targetDepth = Math.min(maxPerStroke, strokeStartDepth + addedDepth);
+      }
+
       ensureLoopRunning();
     }
 
@@ -960,27 +977,16 @@
       if (!isDragging) return;
       isDragging = false;
 
-      const dist = Math.hypot(dragOrigin.x - currentPos.x, dragOrigin.y - currentPos.y);
-      const maxDiag = Math.hypot(W, H);
-      const ratio = dist / (maxDiag * 0.88);
-
-      if (ratio < 0.14) {
-        // Barely tugged (<14%): gently relax back to flat
-        hasPartialPeel = false;
-        heldPos = { x: dragOrigin.x, y: dragOrigin.y };
-        targetPos = { x: dragOrigin.x, y: dragOrigin.y };
+      if (targetDepth < 0.07) {
+        // Barely touched: settle back down
+        hasStartedPeel = false;
+        targetDepth = 0;
         document.getElementById("peelHint").textContent =
-          "Tarik pelan dari sudut stiker untuk mengelupas segel ↓";
-      } else if (ratio < 0.86) {
-        // Multi-stage peel! Hold position where user stopped, with slight natural spring-back (12%)
-        hasPartialPeel = true;
-        heldPos = {
-          x: currentPos.x + (dragOrigin.x - currentPos.x) * 0.12,
-          y: currentPos.y + (dragOrigin.y - currentPos.y) * 0.12
-        };
-        targetPos = { ...heldPos };
+          "Tarik perlahan dari sudut stiker berkali-kali untuk mengelupas segel ↓";
+      } else if (targetDepth < 0.90) {
+        // Hold peeled state with tiny paper spring-back (3%) so user can peel the next section
+        targetDepth = Math.max(0.08, targetDepth - 0.03);
       }
-      // If >= 0.86, physicsLoop automatically glides it off smoothly
 
       ensureLoopRunning();
     }
@@ -988,18 +994,17 @@
     function resetPeel() {
       isPeeled = false;
       isDragging = false;
-      hasPartialPeel = false;
-      currentPeelRatio = 0;
+      hasStartedPeel = false;
+      currentDepth = 0;
+      targetDepth = 0;
+      strokeStartDepth = 0;
       dragOrigin = { x: W, y: H };
-      currentPos = { x: W, y: H };
-      targetPos = { x: W, y: H };
-      heldPos = { x: W, y: H };
       if (animFrameId) {
         cancelAnimationFrame(animFrameId);
         animFrameId = null;
       }
       document.getElementById("peelHint").textContent =
-        "Tarik pelan dari sudut stiker untuk mengelupas segel ↓";
+        "Tarik perlahan dari sudut stiker berkali-kali untuk mengelupas segel ↓";
       drawSticker();
     }
 
@@ -1024,18 +1029,15 @@
       const oCtx = out.getContext("2d");
       oCtx.scale(scale, scale);
 
-      // Card background
       oCtx.fillStyle = "#FBF9F4";
       oCtx.fillRect(0, 0, W, H);
 
-      // Outer & inner borders
       oCtx.strokeStyle = "#1C1B18";
       oCtx.lineWidth = 2;
       oCtx.strokeRect(1, 1, W - 2, H - 2);
       oCtx.lineWidth = 1;
       oCtx.strokeRect(20, 20, W - 40, H - 40);
 
-      // Header metadata
       oCtx.fillStyle = "#5A554C";
       oCtx.font = "10px 'IBM Plex Mono', monospace";
       oCtx.textAlign = "left";
@@ -1043,7 +1045,6 @@
       oCtx.textAlign = "right";
       oCtx.fillText(`DARI: ${state.from}`, W - 34, 44);
 
-      // Art box
       oCtx.fillStyle = "#F4EFE6";
       oCtx.fillRect(34, 58, W - 68, 132);
       oCtx.strokeRect(34, 58, W - 68, 132);
@@ -1060,9 +1061,8 @@
       oCtx.font = "bold 23px 'Cormorant Garamond', serif";
       oCtx.fillText(state.title, W / 2, 168);
 
-      // Recipient & wrapped message
       oCtx.textAlign = "left";
-      oCtx.font = "600 11.5px 'IBM Plex Mono', monospace";
+      oCtx.font = "bold 16px 'Cormorant Garamond', serif";
       oCtx.fillText(`Untuk: ${state.to}`, 34, 218);
 
       oCtx.font = "500 17px 'Cormorant Garamond', serif";
@@ -1083,7 +1083,6 @@
       }
       oCtx.fillText(line.trim(), 34, y);
 
-      // Hardcoded footer stamp
       oCtx.beginPath();
       oCtx.setLineDash([4, 4]);
       oCtx.moveTo(34, H - 52);
@@ -1102,7 +1101,6 @@
       link.click();
     });
 
-    // Initial sticker render
     drawSticker();
   </script>
 </body>
