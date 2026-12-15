@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,7 +19,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Fraunces untuk judul header & Cormorant Garamond untuk body/stiker -->
+  <!-- Fraunces for main title & Cormorant Garamond for body/sticker -->
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Fraunces:opsz,wght@9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -66,23 +66,23 @@
     /* Editorial Header */
     header {
       text-align: center;
-      max-width: 580px;
+      max-width: 620px;
       width: 100%;
       margin-bottom: 2rem;
       border-bottom: var(--border);
-      padding-bottom: 1.25rem;
+      padding-bottom: 1.35rem;
     }
 
     .issue-tag {
       display: inline-block;
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       text-transform: uppercase;
-      letter-spacing: 0.14em;
-      padding: 0.25rem 0.65rem;
+      letter-spacing: 0.12em;
+      padding: 0.28rem 0.7rem;
       border: var(--border);
       background: var(--paper-dark);
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.85rem;
     }
 
     h1 {
@@ -94,10 +94,16 @@
     }
 
     .sub-brand {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.78rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.08rem;
+      font-style: italic;
+      font-weight: 500;
       color: var(--ink-muted);
-      margin-top: 0.45rem;
+      margin-top: 0.55rem;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.45;
     }
 
     /* Main Layout */
@@ -212,11 +218,11 @@
       justify-content: center;
       gap: 0.5rem;
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      padding: 0.75rem 1.1rem;
+      padding: 0.75rem 1rem;
       border: var(--border);
       background: var(--ink);
       color: var(--paper);
@@ -427,11 +433,21 @@
       pointer-events: none;
     }
 
+    .journey-note {
+      margin-top: 1.1rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.08rem;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: center;
+    }
+
     .stage-actions {
       display: flex;
       gap: 0.65rem;
       width: 340px;
-      margin-top: 1rem;
+      margin-top: 0.75rem;
     }
 
     footer {
@@ -451,38 +467,40 @@
   <canvas id="confettiCanvas"></canvas>
 
   <header>
-    <div class="issue-tag" id="modeBadge">EDITION 2026 • PEEL-OFF ZINE</div>
+    <div class="issue-tag" id="modeBadge">EDITION 2026 • EXCLUSIVE FOR HALLOMOCO CLIENTS</div>
     <h1>2026 Tarot Wrapped</h1>
-    <div class="sub-brand">2026 tarot wrapped by @hallomoco</div>
+    <div class="sub-brand">
+      As 2026 comes to an end, we would like to show our gratitude by giving you a meaningful message based on your journey with us.
+    </div>
   </header>
 
   <main>
     <!-- CREATOR EDITOR PANEL (Hidden completely in Receiver Mode) -->
     <section class="editor-panel" id="editorPanel">
-      <h2 class="panel-title">Buat Kartu Tarot 2026</h2>
+      <h2 class="panel-title">Create 2026 Tarot Card</h2>
 
       <div class="field">
-        <label for="toInput">Untuk (Nama Penerima)</label>
-        <input type="text" id="toInput" maxlength="32" placeholder="misal: Nadia" value="Nadia" />
+        <label for="toInput">To (Recipient Name)</label>
+        <input type="text" id="toInput" maxlength="32" placeholder="e.g. Nadia" value="Nadia" />
       </div>
 
       <div class="field">
-        <label for="cardSelect">Pilih Kartu Major Arcana (22 Kartu)</label>
+        <label for="cardSelect">Choose Major Arcana Card (22 Cards)</label>
         <select id="cardSelect"></select>
       </div>
 
       <div class="field">
-        <label for="msgInput">Pesan Refleksi / Reading 2026</label>
+        <label for="msgInput">2026 Reflection / Reading Message</label>
         <textarea id="msgInput" maxlength="220"></textarea>
       </div>
 
       <div class="field">
-        <label for="fromInput">Dari</label>
-        <input type="text" id="fromInput" maxlength="28" placeholder="Nama pengirim" value="@hallomoco" />
+        <label for="fromInput">From</label>
+        <input type="text" id="fromInput" maxlength="28" placeholder="Sender name" value="@hallomoco" />
       </div>
 
       <div class="field">
-        <label>Warna Stiker Segel</label>
+        <label>Seal Sticker Color</label>
         <div class="color-swatches" id="swatchList">
           <button type="button" class="swatch active" data-idx="0" data-color="#B8432E" style="background:#B8432E;" aria-label="Terracotta"></button>
           <button type="button" class="swatch" data-idx="1" data-color="#285245" style="background:#285245;" aria-label="Forest Ink"></button>
@@ -492,23 +510,23 @@
         </div>
       </div>
 
-      <button type="button" class="btn" id="generateLinkBtn">Buat Link Singkat Untuk Penerima</button>
+      <button type="button" class="btn" id="generateLinkBtn">Generate Short Link For Recipient</button>
 
       <div class="share-output" id="shareOutput">
-        <div style="font-family:'IBM Plex Mono', monospace; font-size:0.72rem; font-weight:600;">Link Singkat Penerima (Mode Terkunci):</div>
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:0.72rem; font-weight:600;">Short Recipient Link (Locked Mode):</div>
         <div class="share-url-row">
           <input type="text" id="shareUrlInput" readonly />
-          <button type="button" class="btn btn-secondary" id="copyBtn">Salin</button>
+          <button type="button" class="btn btn-secondary" id="copyBtn">Copy</button>
         </div>
         <div class="share-note">
-          Saat dikirim di WhatsApp, otomatis muncul preview: <strong>"Hallomoco made you a wrapped messages of 2026"</strong>.
+          When shared on WhatsApp, it automatically displays the preview: <strong>"Hallomoco made you a wrapped messages of 2026"</strong>.
         </div>
       </div>
     </section>
 
     <!-- INTERACTIVE PEEL-OFF CARD STAGE -->
     <section class="stage-wrapper">
-      <div class="peel-hint" id="peelHint">Tarik perlahan dari sudut stiker berkali-kali untuk mengelupas segel ↓</div>
+      <div class="peel-hint" id="peelHint">Pull slowly from a sticker corner in stages to peel the seal ↓</div>
 
       <div class="card-container" id="cardContainer">
         <!-- Bottom Layer: Tarot Card -->
@@ -516,7 +534,7 @@
           <div class="tarot-inner-frame">
             <div class="tarot-top-meta">
               <span>ARCHIVE NO. 2026</span>
-              <span id="displayFrom">DARI: @hallomoco</span>
+              <span id="displayFrom">FROM: @hallomoco</span>
             </div>
 
             <div class="tarot-art-box">
@@ -525,7 +543,7 @@
               <div class="arcana-name" id="displayTitle">THE STAR</div>
             </div>
 
-            <div class="tarot-recipient" id="displayTo">Untuk: Nadia</div>
+            <div class="tarot-recipient" id="displayTo">To: Nadia</div>
             <div class="tarot-message" id="displayMessage"></div>
 
             <div class="tarot-footer-stamp">
@@ -539,50 +557,152 @@
         <canvas id="peelCanvas"></canvas>
       </div>
 
+      <div class="journey-note">See you on our journey in 2027 ahead ✦</div>
+
       <div class="stage-actions">
-        <button type="button" class="btn btn-secondary" id="resetPeelBtn">Tempel Ulang Stiker</button>
-        <button type="button" class="btn" id="downloadBtn">Simpan Kartu (PNG)</button>
+        <button type="button" class="btn btn-secondary" id="resetPeelBtn">Re-stick Seal</button>
+        <button type="button" class="btn" id="downloadBtn">Save Card (PNG)</button>
       </div>
     </section>
   </main>
 
   <footer>
-    2026 tarot wrapped by @hallomoco — Analog Print & Digital Zine
+    © 2026 @hallomoco. All rights reserved.
   </footer>
 
   <script>
     // =========================================================
-    // 1. 22 MAJOR ARCANA DECK DATA & PALETTE
+    // 1. 22 MAJOR ARCANA DECK DATA (ENGLISH) & PALETTE
     // =========================================================
     const MAJOR_ARCANA = [
-      { num: "0", title: "THE FOOL", symbol: "☀", label: "0 — The Fool (Awal Baru)", msg: "Tahun 2026 mengajakmu melangkah ke ruang baru tanpa beban lama. Berani mulai dari nol adalah kekuatanmu." },
-      { num: "I", title: "THE MAGICIAN", symbol: "✦", label: "I — The Magician (Manifestasi)", msg: "Semua ide dan alat sudah ada di tanganmu. Tahun ini adalah waktu eksekusi nyata dari apa yang kamu rancang." },
-      { num: "II", title: "THE HIGH PRIESTESS", symbol: "☾", label: "II — The High Priestess (Intuisi)", msg: "Suara hatimu jauh lebih jernih tahun ini. Tidak semua hal perlu dijelaskan; cukup diam, amati, dan rasakan." },
-      { num: "III", title: "THE EMPRESS", symbol: "✿", label: "III — The Empress (Pertumbuhan)", msg: "Fase merawat diri dan menikmati proses kreatif. Apa pun yang kamu tanam dengan sabar akan tumbuh subur." },
-      { num: "IV", title: "THE EMPEROR", symbol: "♜", label: "IV — The Emperor (Struktur)", msg: "Tahun untuk membangun fondasi hidup yang kokoh, batas yang tegas, dan arah langkah yang lebih teratur." },
-      { num: "V", title: "THE HIEROPHANT", symbol: "⚷", label: "V — The Hierophant (Kebijaksanaan)", msg: "Belajar dari tradisi, mentor, atau nilai hidup yang benar-benar kamu pegang teguh di tengah bisingnya dunia." },
-      { num: "VI", title: "THE LOVERS", symbol: "❦", label: "VI — The Lovers (Koneksi)", msg: "Pilihan hati yang selaras dan pertemuan dengan orang-orang yang membuatmu merasa pulang." },
-      { num: "VII", title: "THE CHARIOT", symbol: "➹", label: "VII — The Chariot (Tekad)", msg: "Fokusmu melaju kencang. Kendalikan dua arah yang berlawanan dan tetap pegang kemudi tujuanmu." },
-      { num: "VIII", title: "STRENGTH", symbol: "∞", label: "VIII — Strength (Keteguhan)", msg: "Kekuatanmu bukan lewat suara keras, melainkan ketenangan dan kelembutan saat menghadapi hari-hari berat." },
-      { num: "IX", title: "THE HERMIT", symbol: "✺", label: "IX — The Hermit (Refleksi)", msg: "Menepi sejenak dari keramaian memberimu jawaban yang selama ini kamu cari di luar." },
-      { num: "X", title: "WHEEL OF FORTUNE", symbol: "☸", label: "X — Wheel of Fortune (Perubahan)", msg: "Putaran nasib baik bergerak di waktu yang tak terduga. Ikuti arusnya dengan hati terbuka." },
-      { num: "XI", title: "JUSTICE", symbol: "⚖", label: "XI — Justice (Keseimbangan)", msg: "Setiap usaha jujur menemukan titik temunya. Tahun ini menghadirkan kejelasan dan keputusan yang adil." },
-      { num: "XII", title: "THE HANGED MAN", symbol: "⧖", label: "XII — The Hanged Man (Perspektif)", msg: "Jeda bukan berarti mundur. Melihat dari sudut pandang berbeda justru membebaskanmu dari kebuntuan." },
-      { num: "XIII", title: "DEATH", symbol: "🥀", label: "XIII — Death (Transformasi)", msg: "Satu bab lama selesai sepenuhnya agar ruang baru yang lebih sehat bisa terbuka untukmu di 2026." },
-      { num: "XIV", title: "TEMPERANCE", symbol: "≈", label: "XIV — Temperance (Harmoni)", msg: "Menemukan takaran yang pas antara kerja, istirahat, dan hal-hal kecil yang menenangkan pikiran." },
-      { num: "XV", title: "THE DEVIL", symbol: "⛓", label: "XV — The Devil (Kesadaran)", msg: "Tahun untuk mengenali pola lama yang mengikat, lalu sadar bahwa kuncinya selalu ada di genggamanmu." },
-      { num: "XVI", title: "THE TOWER", symbol: "⚡", label: "XVI — The Tower (Terobosan)", msg: "Runtuhnya ekspektasi lama justru membebaskanmu untuk membangun ulang sesuatu yang jauh lebih jujur." },
-      { num: "XVII", title: "THE STAR", symbol: "✧", label: "XVII — The Star (Harapan)", msg: "Tahun 2026 adalah fase kamu bernapas lebih lega. Hal-hal yang sempat tertunda mulai menemukan jalannya sendiri." },
-      { num: "XVIII", title: "THE MOON", symbol: "◑", label: "XVIII — The Moon (Imajinasi)", msg: "Berjalan pelan di tengah kabut bukan masalah; percayai instingmu sampai cahaya pagi tiba." },
-      { num: "XIX", title: "THE SUN", symbol: "☼", label: "XIX — The Sun (Kebahagiaan)", msg: "Kejelasan, hangatnya hari-hari baru, dan alasan-alasan sederhana untuk merayakan hidup sepenuhnya." },
-      { num: "XX", title: "JUDGEMENT", symbol: "📯", label: "XX — Judgement (Kebangkitan)", msg: "Panggilan untuk berdamai dengan masa lalu dan melangkah masuk ke versi dirimu yang lebih utuh." },
-      { num: "XXI", title: "THE WORLD", symbol: "◎", label: "XXI — The World (Pencapaian)", msg: "Satu siklus besar tuntas dengan manis. Kamu siap menutup tahun dengan rasa syukur dan babak baru." }
+      { num: "0", title: "THE FOOL", symbol: "☀", label: "0 — The Fool (New Beginnings)", msg: "2026 invites you to step into new territory without old baggage. Having the courage to begin again is your greatest strength." },
+      { num: "I", title: "THE MAGICIAN", symbol: "✦", label: "I — The Magician (Manifestation)", msg: "All the ideas and tools are already in your hands. This is the year to turn your quiet plans into tangible reality." },
+      { num: "II", title: "THE HIGH PRIESTESS", symbol: "☾", label: "II — The High Priestess (Intuition)", msg: "Your inner voice grows clearer this year. Not everything needs an explanation—pause, observe, and trust what you feel." },
+      { num: "III", title: "THE EMPRESS", symbol: "✿", label: "III — The Empress (Growth)", msg: "A season of nurturing yourself and enjoying the creative process. Everything you tend with patience will bloom." },
+      { num: "IV", title: "THE EMPEROR", symbol: "♜", label: "IV — The Emperor (Structure)", msg: "A year for building solid foundations, setting clear boundaries, and moving forward with steady purpose." },
+      { num: "V", title: "THE HIEROPHANT", symbol: "⚷", label: "V — The Hierophant (Wisdom)", msg: "Finding grounding through timeless values, trusted mentors, and the principles you truly stand by." },
+      { num: "VI", title: "THE LOVERS", symbol: "❦", label: "VI — The Lovers (Connection)", msg: "Heart-aligned choices and meaningful encounters with people who make you feel right at home." },
+      { num: "VII", title: "THE CHARIOT", symbol: "➹", label: "VII — The Chariot (Determination)", msg: "Your momentum is building fast. Balance opposing forces and keep a steady grip on your direction." },
+      { num: "VIII", title: "STRENGTH", symbol: "∞", label: "VIII — Strength (Resilience)", msg: "Your power comes not from loudness, but from quiet grace and patience through demanding days." },
+      { num: "IX", title: "THE HERMIT", symbol: "✺", label: "IX — The Hermit (Reflection)", msg: "Stepping back from the noise reveals the answers you spent so long searching for outside." },
+      { num: "X", title: "WHEEL OF FORTUNE", symbol: "☸", label: "X — Wheel of Fortune (Turning Point)", msg: "A fortunate shift arrives at an unexpected hour. Welcome the turning tide with an open heart." },
+      { num: "XI", title: "JUSTICE", symbol: "⚖", label: "XI — Justice (Balance)", msg: "Every honest effort finds its rightful place. This year brings clarity, fairness, and aligned decisions." },
+      { num: "XII", title: "THE HANGED MAN", symbol: "⧖", label: "XII — The Hanged Man (Perspective)", msg: "A pause is not a step backward. Looking at things from a fresh angle sets you free from stagnation." },
+      { num: "XIII", title: "DEATH", symbol: "🥀", label: "XIII — Death (Transformation)", msg: "One chapter closes completely so a healthier, truer space can open up for you in 2026." },
+      { num: "XIV", title: "TEMPERANCE", symbol: "≈", label: "XIV — Temperance (Harmony)", msg: "Finding the sweet spot between ambition, rest, and the small rituals that keep your spirit calm." },
+      { num: "XV", title: "THE DEVIL", symbol: "⛓", label: "XV — The Devil (Awareness)", msg: "A year to recognize old patterns that hold you back—and realize the key has been in your pocket all along." },
+      { num: "XVI", title: "THE TOWER", symbol: "⚡", label: "XVI — The Tower (Breakthrough)", msg: "Letting outdated expectations fall away clears the ground for you to build something far more authentic." },
+      { num: "XVII", title: "THE STAR", symbol: "✧", label: "XVII — The Star (Hope)", msg: "2026 is a season to breathe easier. Things that once felt delayed are finally finding their own gentle way." },
+      { num: "XVIII", title: "THE MOON", symbol: "◑", label: "XVIII — The Moon (Imagination)", msg: "Walking slowly through the mist is okay; trust your instincts until the morning light breaks through." },
+      { num: "XIX", title: "THE SUN", symbol: "☼", label: "XIX — The Sun (Joy)", msg: "Warmth, clarity, and simple everyday reasons to celebrate how far you have come." },
+      { num: "XX", title: "JUDGEMENT", symbol: "📯", label: "XX — Judgement (Awakening)", msg: "An invitation to make peace with the past and step wholeheartedly into your fullest self." },
+      { num: "XXI", title: "THE WORLD", symbol: "◎", label: "XXI — The World (Fulfillment)", msg: "A major cycle comes to a graceful close. You are ready to honor this chapter and welcome what lies ahead." }
     ];
 
     const STICKER_PALETTE = ["#B8432E", "#285245", "#274675", "#C98E2B", "#1C1B18"];
 
     // =========================================================
-    // 2. COMPACT URL ENCODER/DECODER & RECEIVER LOCK LOGIC
+    // 2. TACTILE VINYL PEEL SOUND ENGINE (WEB AUDIO API)
+    // =========================================================
+    class PeelAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.noiseBuffer = null;
+        this.lastPeelSoundTime = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          // Create 1-second pink/textured noise buffer for realistic vinyl/paper adhesive sound
+          const sampleRate = this.ctx.sampleRate;
+          const length = sampleRate * 1.0;
+          this.noiseBuffer = this.ctx.createBuffer(1, length, sampleRate);
+          const data = this.noiseBuffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99765 * b0 + white * 0.099046;
+            b1 = 0.96300 * b1 + white * 0.2965164;
+            b2 = 0.57000 * b2 + white * 1.0526913;
+            // Add subtle micro-crackles like adhesive detaching
+            const crackle = Math.random() > 0.96 ? (Math.random() * 1.6 - 0.8) : 0;
+            data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.18 + crackle * 0.35;
+          }
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      // Triggered dynamically as peel progress increases
+      playPeelGrain(deltaProgress) {
+        this.init();
+        if (!this.ctx || !this.noiseBuffer) return;
+
+        const now = this.ctx.currentTime;
+        // Throttle grains to ~45ms intervals for natural continuous rip texture
+        if (now - this.lastPeelSoundTime < 0.045) return;
+        this.lastPeelSoundTime = now;
+
+        const intensity = Math.min(1, Math.max(0.15, deltaProgress * 45));
+        const duration = 0.065 + Math.random() * 0.03;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const offset = Math.random() * 0.8;
+
+        // Bandpass filter shapes the sticky vinyl/paper timbre
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1400 + intensity * 1500 + Math.random() * 400, now);
+        filter.Q.setValueAtTime(1.8, now);
+
+        const gain = this.ctx.createGain();
+        const peakGain = 0.16 * intensity;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        src.start(now, offset, duration);
+      }
+
+      // Triggered when the sticker detaches completely
+      playCompleteReveal() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Final crisp release rip + warm subtle chime
+        this.playPeelGrain(0.03);
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.22); // G5
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.46);
+      }
+    }
+
+    const peelSound = new PeelAudioEngine();
+
+    // =========================================================
+    // 3. COMPACT URL ENCODER/DECODER & RECEIVER LOCK LOGIC
     // =========================================================
     const HARDCODED_BRAND = "2026 tarot wrapped by @hallomoco";
 
@@ -600,10 +720,8 @@
       stickerColor: STICKER_PALETTE[0]
     };
 
-    // URL-safe Base64 compact array serializer: [cardIdx, colorIdx, to, from, customMsgOrEmpty]
     function encodeCompactPayload(s) {
       const defaultMsg = MAJOR_ARCANA[s.cardIdx].msg;
-      // Omit message in URL if unchanged from card's default to keep link super short!
       const msgDiff = s.message.trim() === defaultMsg.trim() ? "" : s.message.trim();
       const fromDiff = s.from.trim() === "@hallomoco" ? "" : s.from.trim();
       const packed = JSON.stringify([s.cardIdx, s.colorIdx, s.to, fromDiff, msgDiff]);
@@ -625,7 +743,7 @@
         return {
           cardIdx: cIdx,
           colorIdx: colIdx,
-          to: arr[2] || "Kamu",
+          to: arr[2] || "You",
           from: arr[3] || "@hallomoco",
           message: arr[4] ? arr[4] : card.msg,
           numeral: card.num,
@@ -638,7 +756,6 @@
       }
     }
 
-    // Check compact hash (#r=...) or legacy query (?mode=receive&d=...)
     const hashStr = window.location.hash;
     const params = new URLSearchParams(window.location.search);
     let decodedData = null;
@@ -649,7 +766,7 @@
       try {
         const legacy = JSON.parse(decodeURIComponent(escape(atob(params.get("d")))));
         decodedData = {
-          to: legacy.to || "Kamu",
+          to: legacy.to || "You",
           numeral: legacy.numeral || defaultCard.num,
           title: legacy.title || defaultCard.title,
           symbol: legacy.symbol || defaultCard.symbol,
@@ -668,16 +785,17 @@
       const editorEl = document.getElementById("editorPanel");
       if (editorEl) editorEl.remove();
 
-      document.getElementById("modeBadge").textContent = "SEALED TAROT READING • 2026";
+      document.getElementById("modeBadge").textContent =
+        "SEALED TAROT READING • 2026 — EXCLUSIVE FOR HALLOMOCO CLIENTS";
       Object.assign(state, decodedData);
     }
 
     // =========================================================
-    // 3. RENDER TAROT CARD DOM & POPULATE 22 MAJOR ARCANA
+    // 4. RENDER TAROT CARD DOM & POPULATE 22 MAJOR ARCANA
     // =========================================================
     function renderTarotDOM() {
-      document.getElementById("displayTo").textContent = `Untuk: ${state.to}`;
-      document.getElementById("displayFrom").textContent = `DARI: ${state.from}`;
+      document.getElementById("displayTo").textContent = `To: ${state.to}`;
+      document.getElementById("displayFrom").textContent = `FROM: ${state.from}`;
       document.getElementById("displayNumeral").textContent = state.numeral;
       document.getElementById("displaySymbol").textContent = state.symbol;
       document.getElementById("displayTitle").textContent = state.title;
@@ -704,7 +822,7 @@
       msgInput.value = state.message;
 
       toInput.addEventListener("input", (e) => {
-        state.to = e.target.value.trim() || "Kamu";
+        state.to = e.target.value.trim() || "You";
         renderTarotDOM();
         drawSticker();
       });
@@ -757,13 +875,13 @@
         shareInput.select();
         navigator.clipboard.writeText(shareInput.value);
         const copyBtn = document.getElementById("copyBtn");
-        copyBtn.textContent = "Tersalin!";
-        setTimeout(() => (copyBtn.textContent = "Salin"), 1800);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy"), 1800);
       });
     }
 
     // =========================================================
-    // 4. CONFETTI CELEBRATION ENGINE (TRIGGERS ON FULL REVEAL)
+    // 5. CONFETTI CELEBRATION ENGINE (TRIGGERS ON FULL REVEAL)
     // =========================================================
     const confettiCanvas = document.getElementById("confettiCanvas");
     const cCtx = confettiCanvas.getContext("2d");
@@ -849,7 +967,7 @@
     }
 
     // =========================================================
-    // 5. HIGH-DPI CRISP STICKER & GRADUAL MULTI-STAGE PEEL PHYSICS
+    // 6. HIGH-DPI CRISP STICKER & GRADUAL MULTI-STAGE PEEL PHYSICS
     // =========================================================
     const canvas = document.getElementById("peelCanvas");
     const ctx = canvas.getContext("2d");
@@ -884,6 +1002,7 @@
     let currentDepth = 0;
     let targetDepth = 0;
     let strokeStartDepth = 0;
+    let lastSoundDepth = 0;
     let pointerDownPos = { x: 0, y: 0 };
 
     function renderStickerBuffer() {
@@ -922,11 +1041,11 @@
       sCtx.fillText("✦", W / 2, H / 2 - 6);
 
       sCtx.font = "bold 22px 'Cormorant Garamond', serif";
-      sCtx.fillText(`Untuk: ${state.to}`, W / 2, H / 2 + 86);
+      sCtx.fillText(`To: ${state.to}`, W / 2, H / 2 + 86);
 
       sCtx.font = "600 13.5px 'Cormorant Garamond', serif";
       sCtx.fillStyle = "rgba(251, 249, 244, 0.92)";
-      sCtx.fillText("[ TARIK PERLAHAN UNTUK MENGELUPAS ]", W / 2, H / 2 + 114);
+      sCtx.fillText("[ PULL SLOWLY TO PEEL THE SEAL ]", W / 2, H / 2 + 114);
 
       sCtx.fillStyle = "#FBF9F4";
       sCtx.font = "600 13.5px 'Cormorant Garamond', serif";
@@ -946,9 +1065,10 @@
     function onCardFullyRevealed() {
       isPeeled = true;
       canvas.classList.add("peeled-done");
-      document.getElementById("peelHint").textContent = "Kartu 2026 Tarot Wrapped terbuka penuh ✦";
+      document.getElementById("peelHint").textContent = "Your 2026 Tarot Wrapped is fully revealed ✦";
       if (!hasCelebrated) {
         hasCelebrated = true;
+        peelSound.playCompleteReveal();
         launchConfetti();
       }
     }
@@ -975,7 +1095,7 @@
 
       const pct = Math.min(99, Math.round(currentDepth * 100));
       document.getElementById("peelHint").textContent =
-        `Segel terkelupas ${pct}% — tarik lagi perlahan untuk membuka bagian berikutnya`;
+        `Seal peeled ${pct}% — keep pulling slowly to reveal the next section`;
 
       const oppX = dragOrigin.x === 0 ? W : 0;
       const oppY = dragOrigin.y === 0 ? H : 0;
@@ -1056,6 +1176,15 @@
       const ease = isDragging ? 0.14 : 0.09;
       currentDepth += (targetDepth - currentDepth) * ease;
 
+      // Play tactile adhesive sound whenever peel advances forward
+      const deltaDepth = currentDepth - lastSoundDepth;
+      if (deltaDepth > 0.004) {
+        peelSound.playPeelGrain(deltaDepth);
+        lastSoundDepth = currentDepth;
+      } else if (currentDepth < lastSoundDepth) {
+        lastSoundDepth = currentDepth;
+      }
+
       drawSticker();
 
       if (!isDragging && currentDepth >= 0.90) {
@@ -1095,6 +1224,7 @@
 
     function onPointerDown(e) {
       if (isPeeled) return;
+      peelSound.init();
       isDragging = true;
       const pos = getPointerCoords(e);
       pointerDownPos = pos;
@@ -1143,7 +1273,7 @@
         hasStartedPeel = false;
         targetDepth = 0;
         document.getElementById("peelHint").textContent =
-          "Tarik perlahan dari sudut stiker berkali-kali untuk mengelupas segel ↓";
+          "Pull slowly from a sticker corner in stages to peel the seal ↓";
       } else if (targetDepth < 0.90) {
         targetDepth = Math.max(0.08, targetDepth - 0.03);
       }
@@ -1159,13 +1289,14 @@
       currentDepth = 0;
       targetDepth = 0;
       strokeStartDepth = 0;
+      lastSoundDepth = 0;
       dragOrigin = { x: W, y: H };
       if (animFrameId) {
         cancelAnimationFrame(animFrameId);
         animFrameId = null;
       }
       document.getElementById("peelHint").textContent =
-        "Tarik perlahan dari sudut stiker berkali-kali untuk mengelupas segel ↓";
+        "Pull slowly from a sticker corner in stages to peel the seal ↓";
       drawSticker();
     }
 
@@ -1180,7 +1311,7 @@
     document.getElementById("resetPeelBtn").addEventListener("click", resetPeel);
 
     // =========================================================
-    // 6. EXPORT REVEALED TAROT CARD TO PNG
+    // 7. EXPORT REVEALED TAROT CARD TO PNG
     // =========================================================
     document.getElementById("downloadBtn").addEventListener("click", () => {
       const out = document.createElement("canvas");
@@ -1204,7 +1335,7 @@
       oCtx.textAlign = "left";
       oCtx.fillText("ARCHIVE NO. 2026", 34, 44);
       oCtx.textAlign = "right";
-      oCtx.fillText(`DARI: ${state.from}`, W - 34, 44);
+      oCtx.fillText(`FROM: ${state.from}`, W - 34, 44);
 
       oCtx.fillStyle = "#F4EFE6";
       oCtx.fillRect(34, 58, W - 68, 132);
@@ -1224,7 +1355,7 @@
 
       oCtx.textAlign = "left";
       oCtx.font = "bold 16px 'Cormorant Garamond', serif";
-      oCtx.fillText(`Untuk: ${state.to}`, 34, 218);
+      oCtx.fillText(`To: ${state.to}`, 34, 218);
 
       oCtx.font = "500 17px 'Cormorant Garamond', serif";
       const words = state.message.split(" ");
