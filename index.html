@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Tarot Wrapped by @hallomoco</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F5F1E8;
+      --paper-dark: #EAE4D5;
+      --ink: #1A1917;
+      --ink-muted: #5C5850;
+      --accent: #C84B31;
+      --card-bg: #FAF8F3;
+      --border: 1.5px solid #1A1917;
+      --shadow: 4px 4px 0px #1A1917;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(26, 25, 23, 0.08) 1px, transparent 0);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 3rem;
+      line-height: 1.5;
+    }
+
+    /* Editorial Header */
+    header {
+      text-align: center;
+      max-width: 560px;
+      width: 100%;
+      margin-bottom: 2rem;
+      border-bottom: var(--border);
+      padding-bottom: 1.25rem;
+    }
+
+    .issue-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 0.25rem 0.6rem;
+      border: var(--border);
+      background: var(--paper-dark);
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .sub-brand {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 0.4rem;
+    }
+
+    /* Main Layout */
+    main {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    body.creator-mode main {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    body.receiver-mode main {
+      max-width: 460px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 820px) {
+      body.creator-mode main {
+        grid-template-columns: 1fr;
+        max-width: 460px;
+      }
+    }
+
+    /* Form Panel (Creator Only) */
+    .editor-panel {
+      background: var(--card-bg);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+    }
+
+    body.receiver-mode .editor-panel {
+      display: none !important;
+    }
+
+    .panel-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px dashed var(--ink-muted);
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      padding: 0.6rem 0.75rem;
+      background: var(--paper);
+      border: var(--border);
+      color: var(--ink);
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      background: #FFFDF9;
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 85px;
+    }
+
+    .color-swatches {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border: var(--border);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .swatch.active {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+      transform: translateY(-2px);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.75rem 1.1rem;
+      border: var(--border);
+      background: var(--ink);
+      color: var(--paper);
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 3px 3px 0px var(--accent);
+    }
+
+    .btn:active {
+      transform: translate(0, 0);
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .share-output {
+      margin-top: 1rem;
+      padding: 0.75rem;
+      background: var(--paper-dark);
+      border: 1px dashed var(--ink);
+      display: none;
+    }
+
+    .share-output.visible {
+      display: block;
+    }
+
+    .share-url-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
+
+    .share-url-row input {
+      font-size: 0.75rem;
+      background: #fff;
+    }
+
+    .share-url-row button {
+      width: auto;
+      padding: 0.5rem 0.8rem;
+      white-space: nowrap;
+    }
+
+    /* Card Stage */
+    .stage-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .peel-hint {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.75rem;
+      text-align: center;
+    }
+
+    .card-container {
+      position: relative;
+      width: 340px;
+      height: 500px;
+      border: var(--border);
+      box-shadow: var(--shadow);
+      background: var(--card-bg);
+      user-select: none;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    /* Revealed Tarot Card (Bottom Layer) */
+    .tarot-revealed {
+      position: absolute;
+      inset: 0;
+      padding: 1.5rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--card-bg);
+      z-index: 1;
+    }
+
+    .tarot-inner-frame {
+      border: 1px solid var(--ink);
+      height: 100%;
+      padding: 1.15rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .tarot-top-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      border-bottom: 1px solid rgba(26, 25, 23, 0.2);
+      padding-bottom: 0.4rem;
+    }
+
+    .tarot-art-box {
+      margin: 0.85rem 0;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      padding: 1rem 0.75rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .arcana-numeral {
+      font-family: 'Fraunces', serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      color: var(--ink-muted);
+    }
+
+    .arcana-symbol {
+      font-size: 2.3rem;
+      margin: 0.35rem 0;
+      line-height: 1;
+    }
+
+    .arcana-name {
+      font-family: 'Fraunces', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .tarot-recipient {
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .tarot-message {
+      font-family: 'Fraunces', serif;
+      font-size: 0.96rem;
+      line-height: 1.48;
+      color: var(--ink);
+      flex-grow: 1;
+      overflow-y: auto;
+    }
+
+    .tarot-footer-stamp {
+      margin-top: 0.75rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.64rem;
+      letter-spacing: 0.03em;
+    }
+
+    .hardcode-brand {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Peel-Off Sticker Canvas (Top Layer) */
+    #peelCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      cursor: grab;
+    }
+
+    #peelCanvas:active {
+      cursor: grabbing;
+    }
+
+    #peelCanvas.peeled-done {
+      pointer-events: none;
+    }
+
+    .stage-actions {
+      display: flex;
+      gap: 0.65rem;
+      width: 340px;
+      margin-top: 1rem;
+    }
+
+    footer {
+      margin-top: auto;
+      padding-top: 2.5rem;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body class="creator-mode">
+
+  <header>
+    <div class="issue-tag" id="modeBadge">EDITION 2026 • PEEL-OFF ZINE</div>
+    <h1>2026 Tarot Wrapped</h1>
+    <div class="sub-brand">2026 tarot wrapped by @hallomoco</div>
+  </header>
+
+  <main>
+    <!-- CREATOR EDITOR PANEL (Hidden completely in Receiver Mode) -->
+    <section class="editor-panel" id="editorPanel">
+      <h2 class="panel-title">Buat Kartu Tarot 2026</h2>
+
+      <div class="field">
+        <label for="toInput">Untuk (Nama Penerima)</label>
+        <input type="text" id="toInput" maxlength="32" placeholder="misal: Nadia" value="Nadia" />
+      </div>
+
+      <div class="field">
+        <label for="cardSelect">Pilih Kartu Tarot 2026</label>
+        <select id="cardSelect">
+          <option value="0|THE FOOL|☀|Awal baru yang nekat tapi jujur pada diri sendiri.">0 — The Fool (Awal Baru)</option>
+          <option value="I|THE MAGICIAN|✦|Semua alat sudah di tanganmu; tinggal eksekusi.">I — The Magician (Manifestasi)</option>
+          <option value="VI|THE LOVERS|❦|Pilihan hati yang selaras dan koneksi bermakna.">VI — The Lovers (Koneksi)</option>
+          <option value="X|WHEEL OF FORTUNE|✺|Putaran nasib baik yang datang di waktu tak terduga.">X — Wheel of Fortune (Perubahan)</option>
+          <option value="XVII|THE STAR|✧|Harapan yang pulih pelan-pelan setelah badai panjang." selected>XVII — The Star (Harapan)</option>
+          <option value="XIX|THE SUN|☼|Kejelasan, hangatnya hari-hari baru, dan merayakan hidup.">XIX — The Sun (Kebahagiaan)</option>
+          <option value="XXI|THE WORLD|◎|Satu siklus tuntas dengan utuh; siap naik level.">XXI — The World (Pencapaian)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="msgInput">Pesan Refleksi / Reading 2026</label>
+        <textarea id="msgInput" maxlength="210">Tahun 2026 adalah fase kamu bernapas lebih lega. Hal-hal yang sempat tertunda mulai menemukan jalannya sendiri. Tetap pelan, tetap sadar.</textarea>
+      </div>
+
+      <div class="field">
+        <label for="fromInput">Dari</label>
+        <input type="text" id="fromInput" maxlength="28" placeholder="Nama pengirim" value="@hallomoco" />
+      </div>
+
+      <div class="field">
+        <label>Warna Stiker Segel</label>
+        <div class="color-swatches" id="swatchList">
+          <button type="button" class="swatch active" data-color="#C84B31" style="background:#C84B31;" aria-label="Terracotta"></button>
+          <button type="button" class="swatch" data-color="#2D5A4C" style="background:#2D5A4C;" aria-label="Forest Ink"></button>
+          <button type="button" class="swatch" data-color="#2B4C7E" style="background:#2B4C7E;" aria-label="Risograph Blue"></button>
+          <button type="button" class="swatch" data-color="#D49A35" style="background:#D49A35;" aria-label="Ochre"></button>
+          <button type="button" class="swatch" data-color="#1A1917" style="background:#1A1917;" aria-label="Charcoal"></button>
+        </div>
+      </div>
+
+      <button type="button" class="btn" id="generateLinkBtn">Buat Link Untuk Penerima</button>
+
+      <div class="share-output" id="shareOutput">
+        <div style="font-size:0.72rem; font-weight:700;">Link Khusus Penerima (Mode Terkunci):</div>
+        <div class="share-url-row">
+          <input type="text" id="shareUrlInput" readonly />
+          <button type="button" class="btn btn-secondary" id="copyBtn">Salin</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE PEEL-OFF CARD STAGE -->
+    <section class="stage-wrapper">
+      <div class="peel-hint" id="peelHint">Tarik & kelupas stiker dari sudut mana saja untuk membuka kartu ↓</div>
+
+      <div class="card-container" id="cardContainer">
+        <!-- Bottom Layer: Tarot Card -->
+        <div class="tarot-revealed" id="tarotCard">
+          <div class="tarot-inner-frame">
+            <div class="tarot-top-meta">
+              <span>ARCHIVE NO. 2026</span>
+              <span id="displayFrom">DARI: @hallomoco</span>
+            </div>
+
+            <div class="tarot-art-box">
+              <div class="arcana-numeral" id="displayNumeral">XVII</div>
+              <div class="arcana-symbol" id="displaySymbol">✧</div>
+              <div class="arcana-name" id="displayTitle">THE STAR</div>
+            </div>
+
+            <div class="tarot-recipient" id="displayTo">Untuk: Nadia</div>
+            <div class="tarot-message" id="displayMessage">
+              Tahun 2026 adalah fase kamu bernapas lebih lega. Hal-hal yang sempat tertunda mulai menemukan jalannya sendiri. Tetap pelan, tetap sadar.
+            </div>
+
+            <div class="tarot-footer-stamp">
+              <span class="hardcode-brand">2026 tarot wrapped by @hallomoco</span>
+              <span>✦</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Layer: Peelable Vinyl Sticker Canvas -->
+        <canvas id="peelCanvas" width="340" height="500"></canvas>
+      </div>
+
+      <div class="stage-actions">
+        <button type="button" class="btn btn-secondary" id="resetPeelBtn">Tempel Ulang Stiker</button>
+        <button type="button" class="btn" id="downloadBtn">Simpan Kartu (PNG)</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    2026 tarot wrapped by @hallomoco — Analog Print & Digital Zine
+  </footer>
+
+  <script>
+    // =========================================================
+    // 1. STATE & RECEIVER LOCK LOGIC
+    // =========================================================
+    const HARDCODED_BRAND = "2026 tarot wrapped by @hallomoco";
+    const params = new URLSearchParams(window.location.search);
+    const isReceiverMode = params.get("mode") === "receive" && params.has("d");
+
+    const state = {
+      to: "Nadia",
+      numeral: "XVII",
+      title: "THE STAR",
+      symbol: "✧",
+      message: "Tahun 2026 adalah fase kamu bernapas lebih lega. Hal-hal yang sempat tertunda mulai menemukan jalannya sendiri. Tetap pelan, tetap sadar.",
+      from: "@hallomoco",
+      stickerColor: "#C84B31"
+    };
+
+    // Encode/Decode UTF-8 safe Base64
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+
+    function decodePayload(str) {
+      try {
+        const json = decodeURIComponent(escape(atob(str)));
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Apply Receiver Mode lock: completely remove creator DOM so recipient cannot create a new one
+    if (isReceiverMode) {
+      document.body.classList.remove("creator-mode");
+      document.body.classList.add("receiver-mode");
+      const editorEl = document.getElementById("editorPanel");
+      if (editorEl) editorEl.remove();
+
+      document.getElementById("modeBadge").textContent = "SEALED TAROT READING • 2026";
+
+      const decoded = decodePayload(params.get("d"));
+      if (decoded) {
+        state.to = decoded.to || "Kamu";
+        state.numeral = decoded.numeral || "XVII";
+        state.title = decoded.title || "THE STAR";
+        state.symbol = decoded.symbol || "✧";
+        state.message = decoded.message || "";
+        state.from = decoded.from || "@hallomoco";
+        state.stickerColor = decoded.stickerColor || "#C84B31";
+      }
+    }
+
+    // =========================================================
+    // 2. RENDER TAROT CARD DOM
+    // =========================================================
+    function renderTarotDOM() {
+      document.getElementById("displayTo").textContent = `Untuk: ${state.to}`;
+      document.getElementById("displayFrom").textContent = `DARI: ${state.from}`;
+      document.getElementById("displayNumeral").textContent = state.numeral;
+      document.getElementById("displaySymbol").textContent = state.symbol;
+      document.getElementById("displayTitle").textContent = state.title;
+      document.getElementById("displayMessage").textContent = state.message;
+    }
+
+    renderTarotDOM();
+
+    // =========================================================
+    // 3. CREATOR FORM BINDINGS (ONLY IF NOT RECEIVER MODE)
+    // =========================================================
+    if (!isReceiverMode) {
+      const toInput = document.getElementById("toInput");
+      const cardSelect = document.getElementById("cardSelect");
+      const msgInput = document.getElementById("msgInput");
+      const fromInput = document.getElementById("fromInput");
+      const swatches = document.querySelectorAll(".swatch");
+
+      toInput.addEventListener("input", (e) => {
+        state.to = e.target.value.trim() || "Kamu";
+        renderTarotDOM();
+        drawSticker();
+      });
+
+      cardSelect.addEventListener("change", (e) => {
+        const [numeral, title, symbol, defaultMsg] = e.target.value.split("|");
+        state.numeral = numeral;
+        state.title = title;
+        state.symbol = symbol;
+        state.message = defaultMsg;
+        msgInput.value = defaultMsg;
+        renderTarotDOM();
+      });
+
+      msgInput.addEventListener("input", (e) => {
+        state.message = e.target.value;
+        renderTarotDOM();
+      });
+
+      fromInput.addEventListener("input", (e) => {
+        state.from = e.target.value.trim() || "@hallomoco";
+        renderTarotDOM();
+      });
+
+      swatches.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          swatches.forEach((s) => s.classList.remove("active"));
+          btn.classList.add("active");
+          state.stickerColor = btn.dataset.color;
+          resetPeel();
+        });
+      });
+
+      // Generate locked receiver URL
+      document.getElementById("generateLinkBtn").addEventListener("click", () => {
+        const encoded = encodePayload(state);
+        const url = new URL(window.location.href.split("?")[0]);
+        url.searchParams.set("mode", "receive");
+        url.searchParams.set("d", encoded);
+
+        const shareBox = document.getElementById("shareOutput");
+        const shareInput = document.getElementById("shareUrlInput");
+        shareInput.value = url.toString();
+        shareBox.classList.add("visible");
+      });
+
+      document.getElementById("copyBtn").addEventListener("click", () => {
+        const shareInput = document.getElementById("shareUrlInput");
+        shareInput.select();
+        navigator.clipboard.writeText(shareInput.value);
+        const copyBtn = document.getElementById("copyBtn");
+        copyBtn.textContent = "Tersalin!";
+        setTimeout(() => (copyBtn.textContent = "Salin"), 1800);
+      });
+    }
+
+    // =========================================================
+    // 4. INTERACTIVE VINYL STICKER PEEL PHYSICS (HTML5 CANVAS)
+    // =========================================================
+    const canvas = document.getElementById("peelCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+
+    // Offscreen canvas holding the printed sticker graphic
+    const stickerBuffer = document.createElement("canvas");
+    stickerBuffer.width = W;
+    stickerBuffer.height = H;
+    const sCtx = stickerBuffer.getContext("2d");
+
+    let isDragging = false;
+    let isPeeled = false;
+    let peelProgress = 0; // 0 = intact, 1 = fully peeled off
+    let dragOrigin = { x: W, y: H };
+    let pointerPos = { x: W, y: H };
+
+    function renderStickerBuffer() {
+      sCtx.clearRect(0, 0, W, H);
+
+      // Base vinyl sticker background
+      sCtx.fillStyle = state.stickerColor;
+      sCtx.fillRect(0, 0, W, H);
+
+      // Subtle paper grain lines
+      sCtx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+      sCtx.lineWidth = 1;
+      for (let y = 0; y < H; y += 6) {
+        sCtx.beginPath();
+        sCtx.moveTo(0, y);
+        sCtx.lineTo(W, y);
+        sCtx.stroke();
+      }
+
+      // Inner zine border
+      sCtx.strokeStyle = "#FAF8F3";
+      sCtx.lineWidth = 2;
+      sCtx.strokeRect(16, 16, W - 32, H - 32);
+
+      // Top stamp
+      sCtx.fillStyle = "#FAF8F3";
+      sCtx.font = "bold 11px 'Space Mono', monospace";
+      sCtx.textAlign = "center";
+      sCtx.fillText("CONFIDENTIAL READING • DO NOT BEND", W / 2, 46);
+
+      // Center emblem circle
+      sCtx.beginPath();
+      sCtx.arc(W / 2, H / 2 - 20, 72, 0, Math.PI * 2);
+      sCtx.strokeStyle = "#FAF8F3";
+      sCtx.lineWidth = 1.5;
+      sCtx.stroke();
+
+      sCtx.font = "44px serif";
+      sCtx.fillText("✦", W / 2, H / 2 - 6);
+
+      // Recipient label on sticker
+      sCtx.font = "bold 18px 'Fraunces', serif";
+      sCtx.fillText(`Untuk: ${state.to}`, W / 2, H / 2 + 85);
+
+      sCtx.font = "11px 'Space Mono', monospace";
+      sCtx.fillStyle = "rgba(250, 248, 243, 0.85)";
+      sCtx.fillText("[ KELUPAS STIKER UNTUK MEMBUKA ]", W / 2, H / 2 + 112);
+
+      // Hardcoded brand at bottom of sticker
+      sCtx.fillStyle = "#FAF8F3";
+      sCtx.font = "bold 11px 'Space Mono', monospace";
+      sCtx.fillText(HARDCODED_BRAND, W / 2, H - 30);
+
+      // Corner peel tab indicator (bottom-right)
+      sCtx.fillStyle = "rgba(250, 248, 243, 0.25)";
+      sCtx.beginPath();
+      sCtx.moveTo(W - 48, H);
+      sCtx.lineTo(W, H - 48);
+      sCtx.lineTo(W, H);
+      sCtx.closePath();
+      sCtx.fill();
+    }
+
+    function drawSticker() {
+      renderStickerBuffer();
+      ctx.clearRect(0, 0, W, H);
+
+      if (isPeeled) {
+        canvas.classList.add("peeled-done");
+        document.getElementById("peelHint").textContent = "Kartu 2026 Tarot Wrapped terbuka ✦";
+        return;
+      }
+
+      canvas.classList.remove("peeled-done");
+
+      if (peelProgress <= 0.001) {
+        ctx.drawImage(stickerBuffer, 0, 0);
+        return;
+      }
+
+      // Calculate fold line perpendicular to drag vector
+      const dx = dragOrigin.x - pointerPos.x;
+      const dy = dragOrigin.y - pointerPos.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 2) {
+        ctx.drawImage(stickerBuffer, 0, 0);
+        return;
+      }
+
+      const nx = dx / dist;
+      const ny = dy / dist;
+      const midX = (dragOrigin.x + pointerPos.x) / 2;
+      const midY = (dragOrigin.y + pointerPos.y) / 2;
+
+      // Angle of fold line
+      const angle = Math.atan2(ny, nx);
+
+      // 1. Draw remaining unpeeled portion of the sticker
+      ctx.save();
+      ctx.translate(midX, midY);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.rect(0, -H * 2, W * 2, H * 4);
+      ctx.clip();
+      ctx.rotate(-angle);
+      ctx.translate(-midX, -midY);
+      ctx.drawImage(stickerBuffer, 0, 0);
+      ctx.restore();
+
+      // 2. Draw drop shadow cast onto the revealed Tarot card beneath
+      ctx.save();
+      ctx.translate(midX, midY);
+      ctx.rotate(angle);
+      const shadowGrad = ctx.createLinearGradient(-28, 0, 0, 0);
+      shadowGrad.addColorStop(0, "rgba(26, 25, 23, 0)");
+      shadowGrad.addColorStop(1, "rgba(26, 25, 23, 0.28)");
+      ctx.fillStyle = shadowGrad;
+      ctx.fillRect(-28, -H * 2, 28, H * 4);
+      ctx.restore();
+
+      // 3. Draw curled underside (matte paper backing) of the peeled sticker
+      ctx.save();
+      ctx.translate(midX, midY);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.rect(-W * 2, -H * 2, W * 2, H * 4);
+      ctx.clip();
+
+      // Mirror flip across fold line
+      ctx.scale(-1, 1);
+      ctx.rotate(-angle);
+      ctx.translate(-midX, -midY);
+
+      // Clip to sticker bounds so backing only shows where sticker existed
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.clip();
+
+      // Paper adhesive backing color + subtle gradient
+      ctx.fillStyle = "#EAE4D5";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#1A1917";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    function getPointerCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * W,
+        y: ((clientY - rect.top) / rect.height) * H
+      };
+    }
+
+    function onPointerDown(e) {
+      if (isPeeled) return;
+      isDragging = true;
+      const pos = getPointerCoords(e);
+      // Snap origin to nearest corner/edge for natural peel feel
+      dragOrigin = {
+        x: pos.x > W / 2 ? W : 0,
+        y: pos.y > H / 2 ? H : 0
+      };
+      pointerPos = pos;
+      peelProgress = 0.05;
+      drawSticker();
+    }
+
+    function onPointerMove(e) {
+      if (!isDragging || isPeeled) return;
+      e.preventDefault();
+      pointerPos = getPointerCoords(e);
+      const dist = Math.hypot(dragOrigin.x - pointerPos.x, dragOrigin.y - pointerPos.y);
+      peelProgress = Math.min(1, dist / (W * 0.85));
+      drawSticker();
+    }
+
+    function onPointerUp() {
+      if (!isDragging) return;
+      isDragging = false;
+
+      if (peelProgress > 0.42) {
+        // Complete peel animation smoothly
+        animateCompletePeel();
+      } else {
+        // Snap back if barely pulled
+        peelProgress = 0;
+        drawSticker();
+      }
+    }
+
+    function animateCompletePeel() {
+      const step = () => {
+        peelProgress += 0.08;
+        pointerPos.x += (dragOrigin.x === W ? -38 : 38);
+        pointerPos.y += (dragOrigin.y === H ? -45 : 45);
+        if (peelProgress >= 1.2) {
+          isPeeled = true;
+          drawSticker();
+        } else {
+          drawSticker();
+          requestAnimationFrame(step);
+        }
+      };
+      requestAnimationFrame(step);
+    }
+
+    function resetPeel() {
+      isPeeled = false;
+      isDragging = false;
+      peelProgress = 0;
+      document.getElementById("peelHint").textContent =
+        "Tarik & kelupas stiker dari sudut mana saja untuk membuka kartu ↓";
+      drawSticker();
+    }
+
+    canvas.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("mousemove", onPointerMove);
+    window.addEventListener("mouseup", onPointerUp);
+
+    canvas.addEventListener("touchstart", onPointerDown, { passive: false });
+    window.addEventListener("touchmove", onPointerMove, { passive: false });
+    window.addEventListener("touchend", onPointerUp);
+
+    document.getElementById("resetPeelBtn").addEventListener("click", resetPeel);
+
+    // =========================================================
+    // 5. EXPORT REVEALED TAROT CARD TO PNG
+    // =========================================================
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const out = document.createElement("canvas");
+      const scale = 2;
+      out.width = W * scale;
+      out.height = H * scale;
+      const oCtx = out.getContext("2d");
+      oCtx.scale(scale, scale);
+
+      // Card background
+      oCtx.fillStyle = "#FAF8F3";
+      oCtx.fillRect(0, 0, W, H);
+
+      // Outer & inner borders
+      oCtx.strokeStyle = "#1A1917";
+      oCtx.lineWidth = 2;
+      oCtx.strokeRect(1, 1, W - 2, H - 2);
+      oCtx.lineWidth = 1;
+      oCtx.strokeRect(20, 20, W - 40, H - 40);
+
+      // Header metadata
+      oCtx.fillStyle = "#5C5850";
+      oCtx.font = "10px 'Space Mono', monospace";
+      oCtx.textAlign = "left";
+      oCtx.fillText("ARCHIVE NO. 2026", 34, 44);
+      oCtx.textAlign = "right";
+      oCtx.fillText(`DARI: ${state.from}`, W - 34, 44);
+
+      // Art box
+      oCtx.fillStyle = "#F5F1E8";
+      oCtx.fillRect(34, 58, W - 68, 132);
+      oCtx.strokeRect(34, 58, W - 68, 132);
+
+      oCtx.textAlign = "center";
+      oCtx.fillStyle = "#5C5850";
+      oCtx.font = "12px 'Fraunces', serif";
+      oCtx.fillText(state.numeral, W / 2, 82);
+
+      oCtx.fillStyle = "#1A1917";
+      oCtx.font = "38px serif";
+      oCtx.fillText(state.symbol, W / 2, 128);
+
+      oCtx.font = "bold 21px 'Fraunces', serif";
+      oCtx.fillText(state.title, W / 2, 168);
+
+      // Recipient & wrapped message
+      oCtx.textAlign = "left";
+      oCtx.font = "bold 12px 'Space Mono', monospace";
+      oCtx.fillText(`Untuk: ${state.to}`, 34, 218);
+
+      oCtx.font = "15px 'Fraunces', serif";
+      const words = state.message.split(" ");
+      let line = "";
+      let y = 246;
+      const maxWidth = W - 68;
+
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line + words[i] + " ";
+        if (oCtx.measureText(testLine).width > maxWidth && i > 0) {
+          oCtx.fillText(line.trim(), 34, y);
+          line = words[i] + " ";
+          y += 23;
+        } else {
+          line = testLine;
+        }
+      }
+      oCtx.fillText(line.trim(), 34, y);
+
+      // Hardcoded footer stamp
+      oCtx.beginPath();
+      oCtx.setLineDash([4, 4]);
+      oCtx.moveTo(34, H - 52);
+      oCtx.lineTo(W - 34, H - 52);
+      oCtx.stroke();
+      oCtx.setLineDash([]);
+
+      oCtx.font = "bold 10px 'Space Mono', monospace";
+      oCtx.fillText(HARDCODED_BRAND, 34, H - 33);
+      oCtx.textAlign = "right";
+      oCtx.fillText("✦", W - 34, H - 33);
+
+      const link = document.createElement("a");
+      link.download = `2026-tarot-wrapped-${state.to.toLowerCase().replace(/\s+/g, "-")}.png`;
+      link.href = out.toDataURL("image/png");
+      link.click();
+    });
+
+    // Initial sticker render
+    drawSticker();
+  </script>
+</body>
+</html>
