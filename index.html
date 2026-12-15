@@ -19,7 +19,6 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Fraunces for main title & Cormorant Garamond for body/sticker -->
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Fraunces:opsz,wght@9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -63,11 +62,56 @@
       z-index: 999;
     }
 
+    /* Speaker Toggle Button */
+    .sound-toggle {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.45rem 0.75rem;
+      background: var(--card-bg);
+      color: var(--ink);
+      border: var(--border);
+      box-shadow: 2px 2px 0px var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .sound-toggle:hover {
+      transform: translate(-1px, -1px);
+      background: var(--paper-dark);
+    }
+
+    .sound-toggle.muted {
+      color: var(--ink-muted);
+      background: var(--paper);
+      box-shadow: none;
+    }
+
+    .sound-toggle svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     /* Editorial Header */
     header {
       text-align: center;
       max-width: 620px;
       width: 100%;
+      margin-top: 1.25rem;
       margin-bottom: 2rem;
       border-bottom: var(--border);
       padding-bottom: 1.35rem;
@@ -93,11 +137,12 @@
       line-height: 1.12;
     }
 
+    /* Non-italic subheader */
     .sub-brand {
       font-family: 'Cormorant Garamond', serif;
       font-size: 1.08rem;
-      font-style: italic;
-      font-weight: 500;
+      font-style: normal;
+      font-weight: 600;
       color: var(--ink-muted);
       margin-top: 0.55rem;
       max-width: 520px;
@@ -295,14 +340,24 @@
       align-items: center;
     }
 
-    .peel-hint {
+    /* Shared typography for top peel instruction and bottom journey note */
+    .peel-hint,
+    .journey-note {
       font-family: 'Cormorant Garamond', serif;
       font-size: 1.05rem;
+      font-style: normal;
       font-weight: 600;
       color: var(--ink-muted);
-      margin-bottom: 0.75rem;
       text-align: center;
+    }
+
+    .peel-hint {
+      margin-bottom: 0.75rem;
       min-height: 1.6em;
+    }
+
+    .journey-note {
+      margin-top: 1.1rem;
     }
 
     .card-container {
@@ -433,16 +488,6 @@
       pointer-events: none;
     }
 
-    .journey-note {
-      margin-top: 1.1rem;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.08rem;
-      font-style: italic;
-      font-weight: 600;
-      color: var(--ink);
-      text-align: center;
-    }
-
     .stage-actions {
       display: flex;
       gap: 0.65rem;
@@ -462,6 +507,21 @@
   </style>
 </head>
 <body class="creator-mode">
+
+  <!-- Speaker Sound Effect Toggle -->
+  <button type="button" class="sound-toggle" id="soundToggleBtn" aria-label="Toggle Sound Effects">
+    <svg id="speakerIconOn" viewBox="0 0 24 24">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <svg id="speakerIconOff" viewBox="0 0 24 24" style="display:none;">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+    <span id="soundStatusText">SFX: ON</span>
+  </button>
 
   <!-- Confetti Canvas -->
   <canvas id="confettiCanvas"></canvas>
@@ -526,7 +586,7 @@
 
     <!-- INTERACTIVE PEEL-OFF CARD STAGE -->
     <section class="stage-wrapper">
-      <div class="peel-hint" id="peelHint">Pull slowly from a sticker corner in stages to peel the seal ↓</div>
+      <div class="peel-hint" id="peelHint">Peel slowly from any corner to reveal ↓</div>
 
       <div class="card-container" id="cardContainer">
         <!-- Bottom Layer: Tarot Card -->
@@ -557,7 +617,7 @@
         <canvas id="peelCanvas"></canvas>
       </div>
 
-      <div class="journey-note">See you on our journey in 2027 ahead ✦</div>
+      <div class="journey-note">See you on our journey in 2027 ahead</div>
 
       <div class="stage-actions">
         <button type="button" class="btn btn-secondary" id="resetPeelBtn">Re-stick Seal</button>
@@ -602,34 +662,48 @@
     const STICKER_PALETTE = ["#B8432E", "#285245", "#274675", "#C98E2B", "#1C1B18"];
 
     // =========================================================
-    // 2. TACTILE VINYL PEEL SOUND ENGINE (WEB AUDIO API)
+    // 2. CRISPY VINYL PEEL & CALM FESTIVE CONFETTI SOUND ENGINE
     // =========================================================
     class PeelAudioEngine {
       constructor() {
         this.ctx = null;
-        this.noiseBuffer = null;
+        this.crispBuffer = null;
         this.lastPeelSoundTime = 0;
+        this.isMuted = false;
+      }
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        if (!this.isMuted) {
+          this.init();
+          this.playToggleBlip();
+        }
+        return this.isMuted;
       }
 
       init() {
+        if (this.isMuted) return;
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
           this.ctx = new AudioCtx();
-          // Create 1-second pink/textured noise buffer for realistic vinyl/paper adhesive sound
+
+          // Generate 1.5-second high-definition crisp adhesive + dry paper tear buffer
           const sampleRate = this.ctx.sampleRate;
-          const length = sampleRate * 1.0;
-          this.noiseBuffer = this.ctx.createBuffer(1, length, sampleRate);
-          const data = this.noiseBuffer.getChannelData(0);
-          let b0 = 0, b1 = 0, b2 = 0;
+          const length = Math.floor(sampleRate * 1.5);
+          this.crispBuffer = this.ctx.createBuffer(1, length, sampleRate);
+          const data = this.crispBuffer.getChannelData(0);
+
+          let prev = 0;
           for (let i = 0; i < length; i++) {
             const white = Math.random() * 2 - 1;
-            b0 = 0.99765 * b0 + white * 0.099046;
-            b1 = 0.96300 * b1 + white * 0.2965164;
-            b2 = 0.57000 * b2 + white * 1.0526913;
-            // Add subtle micro-crackles like adhesive detaching
-            const crackle = Math.random() > 0.96 ? (Math.random() * 1.6 - 0.8) : 0;
-            data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.18 + crackle * 0.35;
+            // High-frequency differentiated crispness (paper fiber + adhesive snap)
+            const diff = white - prev * 0.72;
+            prev = white;
+
+            // Sharp micro-pops like tiny glue bonds snapping
+            const snap = Math.random() > 0.968 ? (Math.random() > 0.5 ? 1.4 : -1.4) : 0;
+            data[i] = diff * 0.34 + snap * 0.45;
           }
         }
         if (this.ctx.state === "suspended") {
@@ -637,69 +711,144 @@
         }
       }
 
-      // Triggered dynamically as peel progress increases
+      playToggleBlip() {
+        if (this.isMuted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(660, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      // Crispy adhesive peel sound synchronized to peel delta
       playPeelGrain(deltaProgress) {
+        if (this.isMuted) return;
         this.init();
-        if (!this.ctx || !this.noiseBuffer) return;
+        if (!this.ctx || !this.crispBuffer) return;
 
         const now = this.ctx.currentTime;
-        // Throttle grains to ~45ms intervals for natural continuous rip texture
-        if (now - this.lastPeelSoundTime < 0.045) return;
+        // Rapid 32ms grain cadence for crisp continuous crackle
+        if (now - this.lastPeelSoundTime < 0.032) return;
         this.lastPeelSoundTime = now;
 
-        const intensity = Math.min(1, Math.max(0.15, deltaProgress * 45));
-        const duration = 0.065 + Math.random() * 0.03;
+        const intensity = Math.min(1, Math.max(0.22, deltaProgress * 55));
+        const duration = 0.048 + Math.random() * 0.025;
 
         const src = this.ctx.createBufferSource();
-        src.buffer = this.noiseBuffer;
-        const offset = Math.random() * 0.8;
+        src.buffer = this.crispBuffer;
+        const offset = Math.random() * 1.2;
 
-        // Bandpass filter shapes the sticky vinyl/paper timbre
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.setValueAtTime(1400 + intensity * 1500 + Math.random() * 400, now);
-        filter.Q.setValueAtTime(1.8, now);
+        // High-pass + peaking presence filter for crisp vinyl/paper texture
+        const hpFilter = this.ctx.createBiquadFilter();
+        hpFilter.type = "highpass";
+        hpFilter.frequency.setValueAtTime(1900 + Math.random() * 600, now);
+
+        const peakFilter = this.ctx.createBiquadFilter();
+        peakFilter.type = "peaking";
+        peakFilter.frequency.setValueAtTime(3800 + intensity * 1200, now);
+        peakFilter.Q.setValueAtTime(2.4, now);
+        peakFilter.gain.setValueAtTime(7, now);
 
         const gain = this.ctx.createGain();
-        const peakGain = 0.16 * intensity;
+        const peakGain = 0.22 * intensity;
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(peakGain, now + 0.012);
+        gain.gain.linearRampToValueAtTime(peakGain, now + 0.006);
         gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
-        src.connect(filter);
-        filter.connect(gain);
+        src.connect(hpFilter);
+        hpFilter.connect(peakFilter);
+        peakFilter.connect(gain);
         gain.connect(this.ctx.destination);
 
         src.start(now, offset, duration);
       }
 
-      // Triggered when the sticker detaches completely
-      playCompleteReveal() {
+      // Festive yet calm celebration sound when confetti bursts
+      playConfettiCelebration() {
+        if (this.isMuted) return;
         this.init();
         if (!this.ctx) return;
+
         const now = this.ctx.currentTime;
 
-        // Final crisp release rip + warm subtle chime
-        this.playPeelGrain(0.03);
+        // 1. Soft paper confetti flutter burst (warm filtered noise)
+        if (this.crispBuffer) {
+          const flutterSrc = this.ctx.createBufferSource();
+          flutterSrc.buffer = this.crispBuffer;
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = "bandpass";
+          lp.frequency.setValueAtTime(1600, now);
+          lp.Q.setValueAtTime(1.1, now);
 
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(523.25, now); // C5
-        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.22); // G5
+          const fGain = this.ctx.createGain();
+          fGain.gain.setValueAtTime(0.001, now);
+          fGain.gain.linearRampToValueAtTime(0.11, now + 0.04);
+          fGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
 
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.08, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
+          flutterSrc.connect(lp);
+          lp.connect(fGain);
+          fGain.connect(this.ctx.destination);
+          flutterSrc.start(now, 0.1, 0.56);
+        }
 
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.46);
+        // 2. Warm, festive yet calm Lydian/Major-9th wind-chime arpeggio (C5 - E5 - G5 - B5 - D6 - G6)
+        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+        notes.forEach((freq, idx) => {
+          const startTime = now + idx * 0.075;
+          const noteDur = 1.35;
+
+          const osc = this.ctx.createOscillator();
+          const harmonic = this.ctx.createOscillator();
+          const noteGain = this.ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          // Subtle soft octave shimmer
+          harmonic.type = "triangle";
+          harmonic.frequency.setValueAtTime(freq * 2, startTime);
+
+          const harmGain = this.ctx.createGain();
+          harmGain.gain.setValueAtTime(0.14, startTime);
+
+          noteGain.gain.setValueAtTime(0.0005, startTime);
+          noteGain.gain.linearRampToValueAtTime(0.068 - idx * 0.006, startTime + 0.025);
+          noteGain.gain.exponentialRampToValueAtTime(0.0005, startTime + noteDur);
+
+          osc.connect(noteGain);
+          harmonic.connect(harmGain);
+          harmGain.connect(noteGain);
+          noteGain.connect(this.ctx.destination);
+
+          osc.start(startTime);
+          harmonic.start(startTime);
+          osc.stop(startTime + noteDur + 0.02);
+          harmonic.stop(startTime + noteDur + 0.02);
+        });
       }
     }
 
     const peelSound = new PeelAudioEngine();
+
+    // Speaker Button UI Binding
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const speakerIconOn = document.getElementById("speakerIconOn");
+    const speakerIconOff = document.getElementById("speakerIconOff");
+    const soundStatusText = document.getElementById("soundStatusText");
+
+    soundToggleBtn.addEventListener("click", () => {
+      const muted = peelSound.toggleMute();
+      soundToggleBtn.classList.toggle("muted", muted);
+      speakerIconOn.style.display = muted ? "none" : "block";
+      speakerIconOff.style.display = muted ? "block" : "none";
+      soundStatusText.textContent = muted ? "SFX: OFF" : "SFX: ON";
+    });
 
     // =========================================================
     // 3. COMPACT URL ENCODER/DECODER & RECEIVER LOCK LOGIC
@@ -1045,7 +1194,7 @@
 
       sCtx.font = "600 13.5px 'Cormorant Garamond', serif";
       sCtx.fillStyle = "rgba(251, 249, 244, 0.92)";
-      sCtx.fillText("[ PULL SLOWLY TO PEEL THE SEAL ]", W / 2, H / 2 + 114);
+      sCtx.fillText("[ PEEL SLOWLY TO REVEAL ]", W / 2, H / 2 + 114);
 
       sCtx.fillStyle = "#FBF9F4";
       sCtx.font = "600 13.5px 'Cormorant Garamond', serif";
@@ -1065,10 +1214,10 @@
     function onCardFullyRevealed() {
       isPeeled = true;
       canvas.classList.add("peeled-done");
-      document.getElementById("peelHint").textContent = "Your 2026 Tarot Wrapped is fully revealed ✦";
+      document.getElementById("peelHint").textContent = "Your 2026 Tarot Wrapped is revealed ✦";
       if (!hasCelebrated) {
         hasCelebrated = true;
-        peelSound.playCompleteReveal();
+        peelSound.playConfettiCelebration();
         launchConfetti();
       }
     }
@@ -1095,7 +1244,7 @@
 
       const pct = Math.min(99, Math.round(currentDepth * 100));
       document.getElementById("peelHint").textContent =
-        `Seal peeled ${pct}% — keep pulling slowly to reveal the next section`;
+        `Peeled ${pct}% — keep peeling slowly`;
 
       const oppX = dragOrigin.x === 0 ? W : 0;
       const oppY = dragOrigin.y === 0 ? H : 0;
@@ -1176,9 +1325,9 @@
       const ease = isDragging ? 0.14 : 0.09;
       currentDepth += (targetDepth - currentDepth) * ease;
 
-      // Play tactile adhesive sound whenever peel advances forward
+      // Play crispy adhesive sound whenever peel advances forward
       const deltaDepth = currentDepth - lastSoundDepth;
-      if (deltaDepth > 0.004) {
+      if (deltaDepth > 0.0035) {
         peelSound.playPeelGrain(deltaDepth);
         lastSoundDepth = currentDepth;
       } else if (currentDepth < lastSoundDepth) {
@@ -1273,7 +1422,7 @@
         hasStartedPeel = false;
         targetDepth = 0;
         document.getElementById("peelHint").textContent =
-          "Pull slowly from a sticker corner in stages to peel the seal ↓";
+          "Peel slowly from any corner to reveal ↓";
       } else if (targetDepth < 0.90) {
         targetDepth = Math.max(0.08, targetDepth - 0.03);
       }
@@ -1296,7 +1445,7 @@
         animFrameId = null;
       }
       document.getElementById("peelHint").textContent =
-        "Pull slowly from a sticker corner in stages to peel the seal ↓";
+        "Peel slowly from any corner to reveal ↓";
       drawSticker();
     }
 
