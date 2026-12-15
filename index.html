@@ -6,7 +6,7 @@
   <title>2026 Tarot Wrapped by @hallomoco</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Fraunces untuk judul header (kotak merah) & Cormorant Garamond untuk body/stiker (kotak biru & hijau) -->
+  <!-- Fraunces untuk judul header & Cormorant Garamond untuk body/stiker -->
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Fraunces:opsz,wght@9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -40,6 +40,16 @@
       line-height: 1.5;
     }
 
+    /* Fullscreen Confetti Layer */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+    }
+
     /* Editorial Header */
     header {
       text-align: center;
@@ -62,7 +72,6 @@
       margin-bottom: 0.75rem;
     }
 
-    /* Kotak Merah: Font Header tetap Fraunces */
     h1 {
       font-family: 'Fraunces', serif;
       font-size: clamp(2rem, 4.2vw, 2.75rem);
@@ -259,7 +268,6 @@
       align-items: center;
     }
 
-    /* Kotak Biru: Font disamakan dengan kotak hijau (Cormorant Garamond) */
     .peel-hint {
       font-family: 'Cormorant Garamond', serif;
       font-size: 1.05rem;
@@ -346,7 +354,6 @@
       letter-spacing: 0.02em;
     }
 
-    /* Kotak Biru: disamakan dengan kotak hijau (Cormorant Garamond) */
     .tarot-recipient {
       font-family: 'Cormorant Garamond', serif;
       font-size: 1.05rem;
@@ -354,7 +361,6 @@
       margin-bottom: 0.25rem;
     }
 
-    /* Kotak Hijau */
     .tarot-message {
       font-family: 'Cormorant Garamond', serif;
       font-size: 1.14rem;
@@ -407,7 +413,6 @@
       margin-top: 1rem;
     }
 
-    /* Kotak Biru Bawah: disamakan dengan kotak hijau (Cormorant Garamond) */
     footer {
       margin-top: auto;
       padding-top: 2.5rem;
@@ -420,6 +425,9 @@
   </style>
 </head>
 <body class="creator-mode">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
 
   <header>
     <div class="issue-tag" id="modeBadge">EDITION 2026 • PEEL-OFF ZINE</div>
@@ -503,8 +511,8 @@
           </div>
         </div>
 
-        <!-- Top Layer: Peelable Vinyl Sticker Canvas -->
-        <canvas id="peelCanvas" width="340" height="500"></canvas>
+        <!-- Top Layer: High-DPI Peelable Vinyl Sticker Canvas -->
+        <canvas id="peelCanvas"></canvas>
       </div>
 
       <div class="stage-actions">
@@ -688,62 +696,164 @@
     }
 
     // =========================================================
-    // 4. GRADUAL MULTI-STAGE PEEL PHYSICS (FIXED CLIPPING & RESISTANCE)
+    // 4. CONFETTI CELEBRATION ENGINE (TRIGGERS ON FULL REVEAL)
+    // =========================================================
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    function launchConfetti() {
+      const palette = ["#B8432E", "#285245", "#274675", "#C98E2B", "#1C1B18", "#EAE3D5"];
+      const cardRect = document.getElementById("cardContainer").getBoundingClientRect();
+      const originX = cardRect.left + cardRect.width / 2;
+      const originY = cardRect.top + cardRect.height * 0.45;
+
+      confettiParticles = [];
+      for (let i = 0; i < 85; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 8.5;
+        confettiParticles.push({
+          x: originX + (Math.random() - 0.5) * 80,
+          y: originY + (Math.random() - 0.5) * 80,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4.5,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.22,
+          gravity: 0.22 + Math.random() * 0.08,
+          drag: 0.985,
+          alpha: 1
+        });
+      }
+
+      if (!confettiAnimId) {
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.vx *= p.drag;
+        p.vy = p.vy * p.drag + p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.vRot;
+
+        if (p.y > confettiCanvas.height - 60) {
+          p.alpha -= 0.025;
+        }
+
+        if (p.alpha <= 0 || p.y > confettiCanvas.height + 20) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.alpha);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rotation);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.strokeStyle = "rgba(28, 27, 24, 0.25)";
+        cCtx.lineWidth = 0.6;
+        cCtx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      }
+
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    // =========================================================
+    // 5. HIGH-DPI CRISP STICKER & GRADUAL MULTI-STAGE PEEL PHYSICS
     // =========================================================
     const canvas = document.getElementById("peelCanvas");
     const ctx = canvas.getContext("2d");
-    const W = canvas.width;
-    const H = canvas.height;
+
+    // Logical dimensions matching CSS (.card-container)
+    const W = 340;
+    const H = 500;
     const MAX_DIAG = Math.hypot(W, H);
 
+    // High-DPI scale (minimum 2x so text is razor-sharp on all screens)
+    const DPR = Math.max(window.devicePixelRatio || 1, 2);
+
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    ctx.scale(DPR, DPR);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    // High-DPI Offscreen Buffer for crisp sticker artwork
     const stickerBuffer = document.createElement("canvas");
-    stickerBuffer.width = W;
-    stickerBuffer.height = H;
+    stickerBuffer.width = W * DPR;
+    stickerBuffer.height = H * DPR;
     const sCtx = stickerBuffer.getContext("2d");
+    sCtx.scale(DPR, DPR);
+    sCtx.imageSmoothingEnabled = true;
+    sCtx.imageSmoothingQuality = "high";
 
     let isDragging = false;
     let isPeeled = false;
+    let hasCelebrated = false;
     let animFrameId = null;
 
-    // Corner where peel started
     let dragOrigin = { x: W, y: H };
     let hasStartedPeel = false;
 
-    // Normalized peel depth along diagonal (0.0 = untouched, 1.0 = completely peeled off)
     let currentDepth = 0;
     let targetDepth = 0;
     let strokeStartDepth = 0;
     let pointerDownPos = { x: 0, y: 0 };
 
     function renderStickerBuffer() {
+      sCtx.save();
+      sCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
       sCtx.clearRect(0, 0, W, H);
 
       // Base vinyl sticker background
       sCtx.fillStyle = state.stickerColor;
       sCtx.fillRect(0, 0, W, H);
 
-      // Subtle paper texture lines
-      sCtx.strokeStyle = "rgba(255, 255, 255, 0.07)";
-      sCtx.lineWidth = 1;
+      // Subtle crisp paper grain lines
+      sCtx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+      sCtx.lineWidth = 0.75;
       for (let y = 0; y < H; y += 5) {
         sCtx.beginPath();
-        sCtx.moveTo(0, y);
-        sCtx.lineTo(W, y);
+        sCtx.moveTo(0, y + 0.5);
+        sCtx.lineTo(W, y + 0.5);
         sCtx.stroke();
       }
 
-      // Inner frame
+      // Crisp inner frame
       sCtx.strokeStyle = "#FBF9F4";
-      sCtx.lineWidth = 2;
+      sCtx.lineWidth = 1.5;
       sCtx.strokeRect(16, 16, W - 32, H - 32);
 
-      // Kotak Biru di Stiker: disamakan ke Cormorant Garamond
+      // Top header text on sticker
       sCtx.fillStyle = "#FBF9F4";
       sCtx.font = "600 13px 'Cormorant Garamond', serif";
       sCtx.textAlign = "center";
       sCtx.fillText("CONFIDENTIAL READING • DO NOT BEND", W / 2, 46);
 
-      // Center emblem
+      // Center emblem circle
       sCtx.beginPath();
       sCtx.arc(W / 2, H / 2 - 20, 72, 0, Math.PI * 2);
       sCtx.strokeStyle = "#FBF9F4";
@@ -757,12 +867,11 @@
       sCtx.font = "bold 22px 'Cormorant Garamond', serif";
       sCtx.fillText(`Untuk: ${state.to}`, W / 2, H / 2 + 86);
 
-      // Kotak Biru di Stiker: Cormorant Garamond
       sCtx.font = "600 13.5px 'Cormorant Garamond', serif";
-      sCtx.fillStyle = "rgba(251, 249, 244, 0.9)";
+      sCtx.fillStyle = "rgba(251, 249, 244, 0.92)";
       sCtx.fillText("[ TARIK PERLAHAN UNTUK MENGELUPAS ]", W / 2, H / 2 + 114);
 
-      // Kotak Biru Bawah di Stiker: Cormorant Garamond
+      // Hardcoded brand at bottom of sticker
       sCtx.fillStyle = "#FBF9F4";
       sCtx.font = "600 13.5px 'Cormorant Garamond', serif";
       sCtx.fillText(HARDCODED_BRAND, W / 2, H - 28);
@@ -775,23 +884,37 @@
       sCtx.lineTo(W, H);
       sCtx.closePath();
       sCtx.fill();
+
+      sCtx.restore();
+    }
+
+    function onCardFullyRevealed() {
+      isPeeled = true;
+      canvas.classList.add("peeled-done");
+      document.getElementById("peelHint").textContent = "Kartu 2026 Tarot Wrapped terbuka penuh ✦";
+      if (!hasCelebrated) {
+        hasCelebrated = true;
+        launchConfetti();
+      }
     }
 
     function drawSticker() {
       renderStickerBuffer();
+      ctx.save();
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.clearRect(0, 0, W, H);
 
       if (isPeeled || currentDepth >= 0.99) {
-        isPeeled = true;
-        canvas.classList.add("peeled-done");
-        document.getElementById("peelHint").textContent = "Kartu 2026 Tarot Wrapped terbuka penuh ✦";
+        onCardFullyRevealed();
+        ctx.restore();
         return;
       }
 
       canvas.classList.remove("peeled-done");
 
       if (currentDepth <= 0.002) {
-        ctx.drawImage(stickerBuffer, 0, 0);
+        ctx.drawImage(stickerBuffer, 0, 0, W, H);
+        ctx.restore();
         return;
       }
 
@@ -799,28 +922,21 @@
       document.getElementById("peelHint").textContent =
         `Segel terkelupas ${pct}% — tarik lagi perlahan untuk membuka bagian berikutnya`;
 
-      // Opposite corner target
       const oppX = dragOrigin.x === 0 ? W : 0;
       const oppY = dragOrigin.y === 0 ? H : 0;
 
-      // Unit vector pointing from dragOrigin INTO the card (toward oppCorner)
       const vx = oppX - dragOrigin.x;
       const vy = oppY - dragOrigin.y;
       const vLen = Math.hypot(vx, vy);
       const nx = vx / vLen;
       const ny = vy / vLen;
 
-      // Fold crease position along the diagonal
-      // At depth = 0 -> crease is at dragOrigin (0% peeled)
-      // At depth = 1 -> crease reaches oppCorner (100% peeled)
       const foldDist = currentDepth * vLen;
       const midX = dragOrigin.x + nx * foldDist;
       const midY = dragOrigin.y + ny * foldDist;
-
-      // Angle of unit vector pointing into the UNPEELED side
       const angle = Math.atan2(ny, nx);
 
-      // 1. Draw REMAINING UNPEELED STICKER (x >= 0 in rotated space, i.e., ahead of crease)
+      // 1. Remaining unpeeled sticker
       ctx.save();
       ctx.translate(midX, midY);
       ctx.rotate(angle);
@@ -829,10 +945,10 @@
       ctx.clip();
       ctx.rotate(-angle);
       ctx.translate(-midX, -midY);
-      ctx.drawImage(stickerBuffer, 0, 0);
+      ctx.drawImage(stickerBuffer, 0, 0, W, H);
       ctx.restore();
 
-      // 2. Soft drop shadow cast onto the REVEALED Tarot card beneath (x < 0 in rotated space)
+      // 2. Drop shadow cast onto revealed Tarot card beneath
       ctx.save();
       ctx.translate(midX, midY);
       ctx.rotate(angle);
@@ -844,30 +960,25 @@
       ctx.fillRect(-shadowWidth, -H * 3, shadowWidth, H * 6);
       ctx.restore();
 
-      // 3. Draw CURLED VINYL BACKING FLAP (flipped across crease onto x >= 0 side)
+      // 3. Curled vinyl backing flap
       ctx.save();
       ctx.translate(midX, midY);
       ctx.rotate(angle);
-      // Flap lies over the unpeeled region (x >= 0)
       ctx.beginPath();
       ctx.rect(0, -H * 3, W * 4, H * 6);
       ctx.clip();
 
-      // Reflect across the crease line (x = 0)
       ctx.scale(-1, 1);
       ctx.rotate(-angle);
       ctx.translate(-midX, -midY);
 
-      // Only draw where sticker originally existed
       ctx.beginPath();
       ctx.rect(0, 0, W, H);
       ctx.clip();
 
-      // Matte paper adhesive backing color
       ctx.fillStyle = "#EAE3D5";
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle cylindrical paper curl highlight near crease
       ctx.save();
       ctx.translate(midX, midY);
       ctx.rotate(angle);
@@ -883,23 +994,26 @@
       ctx.lineWidth = 1.5;
       ctx.strokeRect(0, 0, W, H);
       ctx.restore();
+
+      ctx.restore();
     }
 
     function physicsLoop() {
       if (isPeeled) return;
 
-      // Silky damped easing
       const ease = isDragging ? 0.14 : 0.09;
       currentDepth += (targetDepth - currentDepth) * ease;
 
       drawSticker();
 
-      // Auto-finish only when peeled past 90%
       if (!isDragging && currentDepth >= 0.90) {
         targetDepth = 1.02;
         if (currentDepth >= 0.995) {
-          isPeeled = true;
-          drawSticker();
+          onCardFullyRevealed();
+          ctx.save();
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          ctx.restore();
           return;
         }
       }
@@ -942,7 +1056,6 @@
       }
 
       strokeStartDepth = currentDepth;
-      // Tiny initial lift (3%) on touch so user sees corner curl immediately
       targetDepth = Math.min(0.95, strokeStartDepth + 0.03);
       ensureLoopRunning();
     }
@@ -952,7 +1065,6 @@
       e.preventDefault();
       const pos = getPointerCoords(e);
 
-      // Project finger movement along the peel diagonal direction
       const oppX = dragOrigin.x === 0 ? W : 0;
       const oppY = dragOrigin.y === 0 ? H : 0;
       const nx = (oppX - dragOrigin.x) / MAX_DIAG;
@@ -963,8 +1075,6 @@
       const projectedPull = deltaX * nx + deltaY * ny;
 
       if (projectedPull > 0) {
-        // Resistance multiplier (0.42): 1 full swipe peels ~30-35% of the sticker,
-        // requiring 3-4 deliberate peels to open completely!
         const addedDepth = (projectedPull / MAX_DIAG) * 0.42;
         const maxPerStroke = Math.min(1.0, strokeStartDepth + 0.36);
         targetDepth = Math.min(maxPerStroke, strokeStartDepth + addedDepth);
@@ -978,13 +1088,11 @@
       isDragging = false;
 
       if (targetDepth < 0.07) {
-        // Barely touched: settle back down
         hasStartedPeel = false;
         targetDepth = 0;
         document.getElementById("peelHint").textContent =
           "Tarik perlahan dari sudut stiker berkali-kali untuk mengelupas segel ↓";
       } else if (targetDepth < 0.90) {
-        // Hold peeled state with tiny paper spring-back (3%) so user can peel the next section
         targetDepth = Math.max(0.08, targetDepth - 0.03);
       }
 
@@ -993,6 +1101,7 @@
 
     function resetPeel() {
       isPeeled = false;
+      hasCelebrated = false;
       isDragging = false;
       hasStartedPeel = false;
       currentDepth = 0;
@@ -1019,11 +1128,11 @@
     document.getElementById("resetPeelBtn").addEventListener("click", resetPeel);
 
     // =========================================================
-    // 5. EXPORT REVEALED TAROT CARD TO PNG
+    // 6. EXPORT REVEALED TAROT CARD TO PNG
     // =========================================================
     document.getElementById("downloadBtn").addEventListener("click", () => {
       const out = document.createElement("canvas");
-      const scale = 2;
+      const scale = 3;
       out.width = W * scale;
       out.height = H * scale;
       const oCtx = out.getContext("2d");
@@ -1101,7 +1210,12 @@
       link.click();
     });
 
-    drawSticker();
+    // Ensure Google Fonts finish loading before first crisp canvas draw
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => drawSticker());
+    } else {
+      drawSticker();
+    }
   </script>
 </body>
 </html>
