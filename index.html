@@ -9,13 +9,13 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="2026 Tarot Wrapped by @hallomoco" />
   <meta property="og:title" content="Hallomoco made you a wrapped messages of 2026" />
-  <meta property="og:description" content="2026 is almost over, don't let it slip away without a meaningful message. Peel the seal to reveal your personal tarot reading." />
-  <meta name="description" content="2026 is almost over, don't let it slip away without a meaningful message. Peel the seal to reveal your personal tarot reading." />
+  <meta property="og:description" content="2026 is almost over — peel the seal to read your message." />
+  <meta name="description" content="2026 is almost over — peel the seal to read your message." />
 
   <!-- Twitter Card Preview -->
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Hallomoco made you a wrapped messages of 2026" />
-  <meta name="twitter:description" content="2026 is almost over, don't let it slip away without a meaningful message. Peel the seal to reveal your personal tarot reading." />
+  <meta name="twitter:description" content="2026 is almost over — peel the seal to read your message." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -611,7 +611,7 @@
           </div>
         </div>
 
-        <!-- Top Layer: High-DPI Peelable Sticker Canvas -->
+        <!-- Top Layer: High-DPI Peelable Vinyl Sticker Canvas -->
         <canvas id="peelCanvas"></canvas>
       </div>
 
@@ -690,11 +690,9 @@
           const sampleRate = this.ctx.sampleRate;
           const length = Math.floor(sampleRate * 2.5);
 
-          // Buffer 1: Realistic organic paper fiber tear (bursty micro-fibers, warm body, zero shrill hiss)
           this.paperTearBuffer = this.ctx.createBuffer(1, length, sampleRate);
           const tearData = this.paperTearBuffer.getChannelData(0);
 
-          // Buffer 2: Smooth paper flutter for confetti release
           this.softFlutterBuffer = this.ctx.createBuffer(1, length, sampleRate);
           const flutterData = this.softFlutterBuffer.getChannelData(0);
 
@@ -704,13 +702,9 @@
 
           for (let i = 0; i < length; i++) {
             const white = Math.random() * 2 - 1;
-
-            // Gentle low-pass smoothing to remove harsh high frequencies
             lp = lp + 0.16 * (white - lp);
 
-            // Simulate natural paper fibers snapping sequentially as paper tears
             if (fiberTimer <= 0) {
-              // Random short bursts (3ms - 14ms) separated by tiny fiber gaps
               fiberTimer = Math.floor(sampleRate * (0.003 + Math.random() * 0.011));
               fiberEnv = Math.random() > 0.25 ? (0.35 + Math.random() * 0.65) : 0.06;
             }
@@ -741,14 +735,12 @@
         osc.stop(now + 0.15);
       }
 
-      // Realistic, warm paper tear sound (no synth notes, no shrill frequencies)
       playPeelGrain(deltaProgress, currentProgress) {
         if (this.isMuted) return;
         this.init();
         if (!this.ctx || !this.paperTearBuffer) return;
 
         const now = this.ctx.currentTime;
-        // 48ms overlapping paper-rip grains for natural continuous tearing feel
         if (now - this.lastPeelSoundTime < 0.048) return;
         this.lastPeelSoundTime = now;
 
@@ -759,19 +751,16 @@
         src.buffer = this.paperTearBuffer;
         const offset = Math.random() * 2.0;
 
-        // 1. Cut sub-rumble below 240Hz
         const hpFilter = this.ctx.createBiquadFilter();
         hpFilter.type = "highpass";
         hpFilter.frequency.setValueAtTime(240, now);
 
-        // 2. Warm woody/paper resonance around 950Hz - 1350Hz (the authentic "kertas sobek" body)
         const paperBody = this.ctx.createBiquadFilter();
         paperBody.type = "peaking";
         paperBody.frequency.setValueAtTime(980 + currentProgress * 260 + Math.random() * 140, now);
         paperBody.Q.setValueAtTime(1.6, now);
         paperBody.gain.setValueAtTime(8.5, now);
 
-        // 3. Strict low-pass roll-off at 2400Hz so it NEVER sounds tinny/cempreng
         const lpFilter = this.ctx.createBiquadFilter();
         lpFilter.type = "lowpass";
         lpFilter.frequency.setValueAtTime(2400, now);
@@ -792,7 +781,6 @@
         src.start(now, offset, duration);
       }
 
-      // Festive yet calm celebration sound when confetti bursts
       playConfettiCelebration() {
         if (this.isMuted) return;
         this.init();
@@ -800,7 +788,6 @@
 
         const now = this.ctx.currentTime;
 
-        // 1. Soft paper confetti flutter burst
         if (this.softFlutterBuffer) {
           const flutterSrc = this.ctx.createBufferSource();
           flutterSrc.buffer = this.softFlutterBuffer;
@@ -820,7 +807,6 @@
           flutterSrc.start(now, 0.1, 0.66);
         }
 
-        // 2. Warm, festive yet calm Lydian/Major-9th wind-chime arpeggio (C5 - E5 - G5 - B5 - D6 - G6)
         const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
         notes.forEach((freq, idx) => {
           const startTime = now + idx * 0.075;
@@ -957,7 +943,7 @@
       if (editorEl) editorEl.remove();
 
       document.getElementById("modeBadge").textContent =
-        "SEALED TAROT READING • 2026 — EXCLUSIVE FOR HALLOMOCO CLIENTS";
+        "SEALED TAROT READING • EXCLUSIVE FOR HALLOMOCO CLIENTS";
       Object.assign(state, decodedData);
     }
 
@@ -1347,7 +1333,6 @@
       const ease = isDragging ? 0.14 : 0.09;
       currentDepth += (targetDepth - currentDepth) * ease;
 
-      // Play realistic paper tear sound whenever peel advances forward
       const deltaDepth = currentDepth - lastSoundDepth;
       if (deltaDepth > 0.004) {
         peelSound.playPeelGrain(deltaDepth, currentDepth);
