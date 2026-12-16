@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hallomoco made you a wrapped of 2026</title>
+  <title>Hallomoco made you a wrapped messages of 2026</title>
 
   <!-- Open Graph / WhatsApp / Social Link Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="2026 Tarot Wrapped by @hallomoco" />
-  <meta property="og:title" content="Hallomoco made you a wrapped of 2026" />
+  <meta property="og:title" content="Hallomoco made you a wrapped messages of 2026" />
   <meta property="og:description" content="2026 is almost over — peel the seal to read your message." />
   <meta name="description" content="2026 is almost over — peel the seal to read your message." />
 
   <!-- Twitter Card Preview -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Hallomoco made you a wrapped of 2026" />
+  <meta name="twitter:title" content="Hallomoco made you a wrapped messages of 2026" />
   <meta name="twitter:description" content="2026 is almost over — peel the seal to read your message." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,6 +27,7 @@
       --ink: #1C1B18;
       --ink-muted: #5A554C;
       --accent: #B8432E;
+      --wa-green: #285245;
       --card-bg: #FBF9F4;
       --border: 1.5px solid #1C1B18;
       --shadow: 4px 4px 0px #1C1B18;
@@ -139,7 +140,7 @@
 
     .sub-brand {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 1.08rem;
+      font-size: 1.12rem;
       font-style: normal;
       font-weight: 600;
       color: var(--ink-muted);
@@ -197,8 +198,68 @@
       border-bottom: 1px dashed var(--ink-muted);
     }
 
+    /* Multi-Card Tabs in Creator Panel */
+    .deck-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(28, 27, 24, 0.15);
+    }
+
+    .deck-tab {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 0.35rem 0.65rem;
+      border: var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .deck-tab.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .deck-tab-add {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border: 1.5px dashed var(--ink);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .deck-tab-add:hover {
+      background: var(--paper-dark);
+    }
+
+    .deck-tab-remove {
+      margin-left: auto;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.64rem;
+      font-weight: 600;
+      padding: 0.3rem 0.5rem;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .deck-tab-remove:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
     .field {
-      margin-bottom: 1rem;
+      margin-bottom: 0.95rem;
     }
 
     label {
@@ -234,7 +295,7 @@
 
     textarea {
       resize: vertical;
-      min-height: 85px;
+      min-height: 82px;
     }
 
     .color-swatches {
@@ -272,7 +333,8 @@
       color: var(--paper);
       cursor: pointer;
       width: 100%;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      text-decoration: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
     }
 
     .btn:hover {
@@ -292,6 +354,34 @@
 
     .btn-secondary:hover {
       box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .btn-flip {
+      background: var(--paper-dark);
+      color: var(--ink);
+      border: var(--border);
+    }
+
+    .btn-flip:hover {
+      background: var(--card-bg);
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .btn-whatsapp {
+      background: var(--wa-green);
+      color: var(--card-bg);
+      border: var(--border);
+    }
+
+    .btn-whatsapp:hover {
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .btn-whatsapp svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+      flex-shrink: 0;
     }
 
     .share-output {
@@ -332,7 +422,7 @@
       line-height: 1.4;
     }
 
-    /* Card Stage */
+    /* Card Stage with 3D Flip Support */
     .stage-wrapper {
       display: flex;
       flex-direction: column;
@@ -358,6 +448,12 @@
       margin-top: 1.1rem;
     }
 
+    .card-perspective {
+      perspective: 1200px;
+      width: 340px;
+      height: 500px;
+    }
+
     .card-container {
       position: relative;
       width: 340px;
@@ -368,6 +464,17 @@
       user-select: none;
       touch-action: none;
       overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease;
+    }
+
+    .card-container.is-flipping {
+      transform: rotateY(90deg) scale(0.96);
+      box-shadow: 0px 10px 24px rgba(28, 27, 24, 0.18);
+    }
+
+    .card-container.can-click-flip {
+      cursor: pointer;
     }
 
     /* Revealed Tarot Card (Bottom Layer) */
@@ -486,11 +593,27 @@
       pointer-events: none;
     }
 
+    /* Flip Next Card Bar (Visible when multi-card deck is peeled) */
+    .flip-nav-row {
+      width: 340px;
+      margin-top: 0.75rem;
+      display: none;
+    }
+
+    .flip-nav-row.visible {
+      display: block;
+    }
+
     .stage-actions {
       display: flex;
       gap: 0.65rem;
       width: 340px;
       margin-top: 0.75rem;
+    }
+
+    .stage-wa-action {
+      width: 340px;
+      margin-top: 0.65rem;
     }
 
     footer {
@@ -528,7 +651,7 @@
     <div class="issue-tag" id="modeBadge">EDITION 2026 • EXCLUSIVE FOR HALLOMOCO CLIENTS</div>
     <h1>2026 Tarot Wrapped</h1>
     <div class="sub-brand">
-      As 2026 comes to an end, we would like to show our gratitude by giving you a meaningful message based on your journey with us.
+      If your 2026 were described as a tarot card, here is your reading.
     </div>
   </header>
 
@@ -536,6 +659,13 @@
     <!-- CREATOR EDITOR PANEL (Hidden completely in Receiver Mode) -->
     <section class="editor-panel" id="editorPanel">
       <h2 class="panel-title">Create 2026 Tarot Card</h2>
+
+      <!-- Multi-Card Deck Selector -->
+      <div class="deck-tabs-bar" id="deckTabsBar">
+        <div id="deckTabsList" style="display:flex; flex-wrap:wrap; gap:0.4rem;"></div>
+        <button type="button" class="deck-tab-add" id="addCardBtn">+ Add Card</button>
+        <button type="button" class="deck-tab-remove" id="removeCardBtn" style="display:none;">Remove</button>
+      </div>
 
       <div class="field">
         <label for="toInput">To (Recipient Name)</label>
@@ -582,44 +712,69 @@
       </div>
     </section>
 
-    <!-- INTERACTIVE PEEL-OFF CARD STAGE -->
+    <!-- INTERACTIVE PEEL-OFF & FLIP CARD STAGE -->
     <section class="stage-wrapper">
       <div class="peel-hint" id="peelHint">Peel slowly from any corner to reveal ↓</div>
 
-      <div class="card-container" id="cardContainer">
-        <!-- Bottom Layer: Tarot Card -->
-        <div class="tarot-revealed" id="tarotCard">
-          <div class="tarot-inner-frame">
-            <div class="tarot-top-meta">
-              <span>ARCHIVE NO. 2026</span>
-              <span id="displayFrom">FROM: @hallomoco</span>
-            </div>
+      <div class="card-perspective">
+        <div class="card-container" id="cardContainer">
+          <!-- Bottom Layer: Tarot Card -->
+          <div class="tarot-revealed" id="tarotCard">
+            <div class="tarot-inner-frame">
+              <div class="tarot-top-meta">
+                <span id="displayArchive">ARCHIVE NO. 2026</span>
+                <span id="displayFrom">FROM: @hallomoco</span>
+              </div>
 
-            <div class="tarot-art-box">
-              <div class="arcana-numeral" id="displayNumeral">XVII</div>
-              <div class="arcana-symbol" id="displaySymbol">✧</div>
-              <div class="arcana-name" id="displayTitle">THE STAR</div>
-            </div>
+              <div class="tarot-art-box">
+                <div class="arcana-numeral" id="displayNumeral">XVII</div>
+                <div class="arcana-symbol" id="displaySymbol">✧</div>
+                <div class="arcana-name" id="displayTitle">THE STAR</div>
+              </div>
 
-            <div class="tarot-recipient" id="displayTo">To: Nadia</div>
-            <div class="tarot-message" id="displayMessage"></div>
+              <div class="tarot-recipient" id="displayTo">To: Nadia</div>
+              <div class="tarot-message" id="displayMessage"></div>
 
-            <div class="tarot-footer-stamp">
-              <span class="hardcode-brand">2026 tarot wrapped by @hallomoco</span>
-              <span>✦</span>
+              <div class="tarot-footer-stamp">
+                <span class="hardcode-brand">2026 tarot wrapped by @hallomoco</span>
+                <span id="displayCardCounter">✦</span>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Top Layer: High-DPI Peelable Vinyl Sticker Canvas -->
-        <canvas id="peelCanvas"></canvas>
+          <!-- Top Layer: High-DPI Peelable Sticker Canvas -->
+          <canvas id="peelCanvas"></canvas>
+        </div>
       </div>
 
       <div class="journey-note">See you on our journey in 2027 ahead</div>
 
+      <!-- Flip Next Card Button (Appears automatically when there are multiple cards & seal is peeled) -->
+      <div class="flip-nav-row" id="flipNavRow">
+        <button type="button" class="btn btn-flip" id="flipNextCardBtn">
+          Flip to Next Card (1/2) ↻
+        </button>
+      </div>
+
       <div class="stage-actions">
         <button type="button" class="btn btn-secondary" id="resetPeelBtn">Re-stick Seal</button>
         <button type="button" class="btn" id="downloadBtn">Save Card (PNG)</button>
+      </div>
+
+      <!-- Full-width WhatsApp Follow-Up Booking Button -->
+      <div class="stage-wa-action">
+        <a
+          class="btn btn-whatsapp"
+          id="whatsappBookBtn"
+          href="https://wa.me/6281806616108?text=Hi%20%40hallomoco!%20I%20just%20opened%20my%202026%20Tarot%20Wrapped%20and%20would%20love%20to%20book%20a%20follow-up%20reading%20session."
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.33-1.66a11.87 11.87 0 0 0 5.73 1.46h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.46-8.41zM12.07 21.78h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.23c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.46-4.44 9.87-9.88 9.87zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
+          </svg>
+          <span>Book Further Reading on WhatsApp</span>
+        </a>
       </div>
     </section>
   </main>
@@ -660,7 +815,7 @@
     const STICKER_PALETTE = ["#B8432E", "#285245", "#274675", "#C98E2B", "#1C1B18"];
 
     // =========================================================
-    // 2. REALISTIC SOFT PAPER TEAR & CALM FESTIVE CONFETTI AUDIO
+    // 2. REALISTIC SOFT PAPER TEAR, CARD FLIP & CONFETTI AUDIO
     // =========================================================
     class PeelAudioEngine {
       constructor() {
@@ -733,6 +888,34 @@
         gain.connect(this.ctx.destination);
         osc.start(now);
         osc.stop(now + 0.15);
+      }
+
+      // Soft cardstock flip swish sound
+      playCardFlip() {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx || !this.softFlutterBuffer) return;
+
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.softFlutterBuffer;
+
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(480, now);
+        bp.frequency.exponentialRampToValueAtTime(1150, now + 0.14);
+        bp.frequency.exponentialRampToValueAtTime(520, now + 0.32);
+        bp.Q.setValueAtTime(1.4, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+
+        src.connect(bp);
+        bp.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now, 0.2, 0.35);
       }
 
       playPeelGrain(deltaProgress, currentProgress) {
@@ -859,29 +1042,38 @@
     });
 
     // =========================================================
-    // 3. COMPACT URL ENCODER/DECODER & RECEIVER LOCK LOGIC
+    // 3. MULTI-CARD DECK STATE & COMPACT URL ENCODER/DECODER
     // =========================================================
     const HARDCODED_BRAND = "2026 tarot wrapped by @hallomoco";
 
-    const defaultIdx = 17; // XVII - The Star
-    const defaultCard = MAJOR_ARCANA[defaultIdx];
+    function createCardEntry(cardIdx, customMsg = "") {
+      const base = MAJOR_ARCANA[cardIdx];
+      return {
+        cardIdx,
+        numeral: base.num,
+        title: base.title,
+        symbol: base.symbol,
+        message: customMsg || base.msg
+      };
+    }
+
     const state = {
-      cardIdx: defaultIdx,
-      colorIdx: 0,
       to: "Nadia",
-      numeral: defaultCard.num,
-      title: defaultCard.title,
-      symbol: defaultCard.symbol,
-      message: defaultCard.msg,
       from: "@hallomoco",
-      stickerColor: STICKER_PALETTE[0]
+      colorIdx: 0,
+      stickerColor: STICKER_PALETTE[0],
+      activeCardIndex: 0,
+      cards: [createCardEntry(17)] // Default: XVII - The Star
     };
 
     function encodeCompactPayload(s) {
-      const defaultMsg = MAJOR_ARCANA[s.cardIdx].msg;
-      const msgDiff = s.message.trim() === defaultMsg.trim() ? "" : s.message.trim();
       const fromDiff = s.from.trim() === "@hallomoco" ? "" : s.from.trim();
-      const packed = JSON.stringify([s.cardIdx, s.colorIdx, s.to, fromDiff, msgDiff]);
+      const packedCards = s.cards.map((c) => {
+        const defaultMsg = MAJOR_ARCANA[c.cardIdx].msg;
+        const msgDiff = c.message.trim() === defaultMsg.trim() ? "" : c.message.trim();
+        return msgDiff ? [c.cardIdx, msgDiff] : [c.cardIdx];
+      });
+      const packed = JSON.stringify([s.colorIdx, s.to, fromDiff, packedCards]);
       return btoa(unescape(encodeURIComponent(packed)))
         .replace(/\+/g, "-")
         .replace(/\//g, "_")
@@ -894,19 +1086,35 @@
         while (b64.length % 4) b64 += "=";
         const arr = JSON.parse(decodeURIComponent(escape(atob(b64))));
         if (!Array.isArray(arr) || arr.length < 3) return null;
+
+        // Multi-card format: [colorIdx, to, fromDiff, [[cardIdx, msgDiff?], ...]]
+        if (Array.isArray(arr[3])) {
+          const colIdx = Math.max(0, Math.min(4, Number(arr[0]) || 0));
+          const cards = arr[3].map((item) => {
+            const cIdx = Math.max(0, Math.min(21, Number(item[0]) || 0));
+            return createCardEntry(cIdx, item[1] || "");
+          });
+          if (cards.length === 0) cards.push(createCardEntry(17));
+          return {
+            colorIdx: colIdx,
+            stickerColor: STICKER_PALETTE[colIdx],
+            to: arr[1] || "You",
+            from: arr[2] || "@hallomoco",
+            activeCardIndex: 0,
+            cards
+          };
+        }
+
+        // Backward compatibility with single-card format: [cardIdx, colorIdx, to, fromDiff, msgDiff]
         const cIdx = Math.max(0, Math.min(21, Number(arr[0]) || 0));
         const colIdx = Math.max(0, Math.min(4, Number(arr[1]) || 0));
-        const card = MAJOR_ARCANA[cIdx];
         return {
-          cardIdx: cIdx,
           colorIdx: colIdx,
+          stickerColor: STICKER_PALETTE[colIdx],
           to: arr[2] || "You",
           from: arr[3] || "@hallomoco",
-          message: arr[4] ? arr[4] : card.msg,
-          numeral: card.num,
-          title: card.title,
-          symbol: card.symbol,
-          stickerColor: STICKER_PALETTE[colIdx]
+          activeCardIndex: 0,
+          cards: [createCardEntry(cIdx, arr[4] || "")]
         };
       } catch (e) {
         return null;
@@ -914,24 +1122,10 @@
     }
 
     const hashStr = window.location.hash;
-    const params = new URLSearchParams(window.location.search);
     let decodedData = null;
 
     if (hashStr.startsWith("#r=")) {
       decodedData = decodeCompactPayload(hashStr.slice(3));
-    } else if (params.get("mode") === "receive" && params.has("d")) {
-      try {
-        const legacy = JSON.parse(decodeURIComponent(escape(atob(params.get("d")))));
-        decodedData = {
-          to: legacy.to || "You",
-          numeral: legacy.numeral || defaultCard.num,
-          title: legacy.title || defaultCard.title,
-          symbol: legacy.symbol || defaultCard.symbol,
-          message: legacy.message || "",
-          from: legacy.from || "@hallomoco",
-          stickerColor: legacy.stickerColor || STICKER_PALETTE[0]
-        };
-      } catch (e) {}
     }
 
     const isReceiverMode = Boolean(decodedData);
@@ -948,18 +1142,86 @@
     }
 
     // =========================================================
-    // 4. RENDER TAROT CARD DOM & POPULATE 22 MAJOR ARCANA
+    // 4. RENDER ACTIVE TAROT CARD & FLIP CONTROLS
     // =========================================================
-    function renderTarotDOM() {
-      document.getElementById("displayTo").textContent = `To: ${state.to}`;
-      document.getElementById("displayFrom").textContent = `FROM: ${state.from}`;
-      document.getElementById("displayNumeral").textContent = state.numeral;
-      document.getElementById("displaySymbol").textContent = state.symbol;
-      document.getElementById("displayTitle").textContent = state.title;
-      document.getElementById("displayMessage").textContent = state.message;
+    const cardContainer = document.getElementById("cardContainer");
+    const flipNavRow = document.getElementById("flipNavRow");
+    const flipNextCardBtn = document.getElementById("flipNextCardBtn");
+    let isFlippingAnim = false;
+
+    function updateFlipControlsUI() {
+      const total = state.cards.length;
+      const cur = state.activeCardIndex;
+
+      if (total > 1 && isPeeled) {
+        flipNavRow.classList.add("visible");
+        cardContainer.classList.add("can-click-flip");
+        const nextNum = ((cur + 1) % total) + 1;
+        flipNextCardBtn.textContent = `Flip to Card ${nextNum} of ${total} ↻`;
+      } else {
+        flipNavRow.classList.remove("visible");
+        cardContainer.classList.remove("can-click-flip");
+      }
     }
 
+    function renderTarotDOM() {
+      const total = state.cards.length;
+      const curIdx = Math.max(0, Math.min(total - 1, state.activeCardIndex));
+      state.activeCardIndex = curIdx;
+      const activeCard = state.cards[curIdx];
+
+      document.getElementById("displayTo").textContent = `To: ${state.to}`;
+      document.getElementById("displayFrom").textContent = `FROM: ${state.from}`;
+      document.getElementById("displayNumeral").textContent = activeCard.numeral;
+      document.getElementById("displaySymbol").textContent = activeCard.symbol;
+      document.getElementById("displayTitle").textContent = activeCard.title;
+      document.getElementById("displayMessage").textContent = activeCard.message;
+
+      if (total > 1) {
+        document.getElementById("displayArchive").textContent =
+          `CARD ${curIdx + 1} OF ${total} • 2026`;
+        document.getElementById("displayCardCounter").textContent =
+          `${curIdx + 1}/${total} ✦`;
+      } else {
+        document.getElementById("displayArchive").textContent = "ARCHIVE NO. 2026";
+        document.getElementById("displayCardCounter").textContent = "✦";
+      }
+
+      updateFlipControlsUI();
+    }
+
+    function triggerFlipToNextCard() {
+      if (state.cards.length <= 1 || !isPeeled || isFlippingAnim) return;
+      isFlippingAnim = true;
+      peelSound.playCardFlip();
+
+      cardContainer.classList.add("is-flipping");
+      setTimeout(() => {
+        state.activeCardIndex = (state.activeCardIndex + 1) % state.cards.length;
+        renderTarotDOM();
+        if (!isReceiverMode) {
+          syncCreatorInputsWithActiveCard();
+        }
+        cardContainer.classList.remove("is-flipping");
+        setTimeout(() => {
+          isFlippingAnim = false;
+        }, 320);
+      }, 280);
+    }
+
+    flipNextCardBtn.addEventListener("click", triggerFlipToNextCard);
+    cardContainer.addEventListener("click", (e) => {
+      if (isPeeled && state.cards.length > 1) {
+        triggerFlipToNextCard();
+      }
+    });
+
     renderTarotDOM();
+
+    // =========================================================
+    // 5. CREATOR MODE CONTROLS (MULTI-CARD + EDITOR)
+    // =========================================================
+    let syncCreatorInputsWithActiveCard = () => {};
 
     if (!isReceiverMode) {
       const toInput = document.getElementById("toInput");
@@ -967,37 +1229,95 @@
       const msgInput = document.getElementById("msgInput");
       const fromInput = document.getElementById("fromInput");
       const swatches = document.querySelectorAll(".swatch");
+      const deckTabsList = document.getElementById("deckTabsList");
+      const addCardBtn = document.getElementById("addCardBtn");
+      const removeCardBtn = document.getElementById("removeCardBtn");
 
       MAJOR_ARCANA.forEach((card, index) => {
         const opt = document.createElement("option");
         opt.value = index;
         opt.textContent = card.label;
-        if (index === defaultIdx) opt.selected = true;
         cardSelect.appendChild(opt);
       });
 
-      msgInput.value = state.message;
+      function renderDeckTabs() {
+        deckTabsList.innerHTML = "";
+        state.cards.forEach((_, idx) => {
+          const tab = document.createElement("button");
+          tab.type = "button";
+          tab.className = "deck-tab" + (idx === state.activeCardIndex ? " active" : "");
+          tab.textContent = `Card ${idx + 1}`;
+          tab.addEventListener("click", () => {
+            if (idx === state.activeCardIndex) return;
+            if (isPeeled && !isFlippingAnim) {
+              isFlippingAnim = true;
+              peelSound.playCardFlip();
+              cardContainer.classList.add("is-flipping");
+              setTimeout(() => {
+                state.activeCardIndex = idx;
+                syncCreatorInputsWithActiveCard();
+                renderTarotDOM();
+                cardContainer.classList.remove("is-flipping");
+                setTimeout(() => (isFlippingAnim = false), 320);
+              }, 260);
+            } else {
+              state.activeCardIndex = idx;
+              syncCreatorInputsWithActiveCard();
+              renderTarotDOM();
+            }
+          });
+          deckTabsList.appendChild(tab);
+        });
+
+        removeCardBtn.style.display = state.cards.length > 1 ? "inline-block" : "none";
+        addCardBtn.style.display = state.cards.length >= 5 ? "none" : "inline-block";
+      }
+
+      syncCreatorInputsWithActiveCard = function () {
+        const active = state.cards[state.activeCardIndex];
+        cardSelect.value = active.cardIdx;
+        msgInput.value = active.message;
+        renderDeckTabs();
+      };
+
+      syncCreatorInputsWithActiveCard();
+
+      addCardBtn.addEventListener("click", () => {
+        if (state.cards.length >= 5) return;
+        // Pick a complementary next Major Arcana card
+        const nextArcanaIdx = (state.cards[state.cards.length - 1].cardIdx + 2) % 22;
+        state.cards.push(createCardEntry(nextArcanaIdx));
+        state.activeCardIndex = state.cards.length - 1;
+        syncCreatorInputsWithActiveCard();
+        renderTarotDOM();
+        if (!isPeeled) drawSticker();
+      });
+
+      removeCardBtn.addEventListener("click", () => {
+        if (state.cards.length <= 1) return;
+        state.cards.splice(state.activeCardIndex, 1);
+        state.activeCardIndex = Math.max(0, state.activeCardIndex - 1);
+        syncCreatorInputsWithActiveCard();
+        renderTarotDOM();
+        if (!isPeeled) drawSticker();
+      });
 
       toInput.addEventListener("input", (e) => {
         state.to = e.target.value.trim() || "You";
         renderTarotDOM();
-        drawSticker();
+        if (!isPeeled) drawSticker();
       });
 
       cardSelect.addEventListener("change", (e) => {
         const idx = Number(e.target.value);
-        const selected = MAJOR_ARCANA[idx];
-        state.cardIdx = idx;
-        state.numeral = selected.num;
-        state.title = selected.title;
-        state.symbol = selected.symbol;
-        state.message = selected.msg;
-        msgInput.value = selected.msg;
+        const updated = createCardEntry(idx);
+        state.cards[state.activeCardIndex] = updated;
+        msgInput.value = updated.message;
         renderTarotDOM();
       });
 
       msgInput.addEventListener("input", (e) => {
-        state.message = e.target.value;
+        state.cards[state.activeCardIndex].message = e.target.value;
         renderTarotDOM();
       });
 
@@ -1038,7 +1358,7 @@
     }
 
     // =========================================================
-    // 5. CONFETTI CELEBRATION ENGINE (TRIGGERS ON FULL REVEAL)
+    // 6. CONFETTI CELEBRATION ENGINE (TRIGGERS ON FULL REVEAL)
     // =========================================================
     const confettiCanvas = document.getElementById("confettiCanvas");
     const cCtx = confettiCanvas.getContext("2d");
@@ -1124,7 +1444,7 @@
     }
 
     // =========================================================
-    // 6. HIGH-DPI CRISP STICKER & GRADUAL MULTI-STAGE PEEL PHYSICS
+    // 7. HIGH-DPI CRISP STICKER & GRADUAL MULTI-STAGE PEEL PHYSICS
     // =========================================================
     const canvas = document.getElementById("peelCanvas");
     const ctx = canvas.getContext("2d");
@@ -1200,9 +1520,12 @@
       sCtx.font = "bold 22px 'Cormorant Garamond', serif";
       sCtx.fillText(`To: ${state.to}`, W / 2, H / 2 + 86);
 
+      const peelSubLabel = state.cards.length > 1
+        ? `[ PEEL TO REVEAL ${state.cards.length} CARDS ]`
+        : "[ PEEL SLOWLY TO REVEAL ]";
       sCtx.font = "600 13.5px 'Cormorant Garamond', serif";
       sCtx.fillStyle = "rgba(251, 249, 244, 0.92)";
-      sCtx.fillText("[ PEEL SLOWLY TO REVEAL ]", W / 2, H / 2 + 114);
+      sCtx.fillText(peelSubLabel, W / 2, H / 2 + 114);
 
       sCtx.fillStyle = "#FBF9F4";
       sCtx.font = "600 13.5px 'Cormorant Garamond', serif";
@@ -1222,7 +1545,12 @@
     function onCardFullyRevealed() {
       isPeeled = true;
       canvas.classList.add("peeled-done");
-      document.getElementById("peelHint").textContent = "Your 2026 Tarot Wrapped is revealed ✦";
+      document.getElementById("peelHint").textContent =
+        state.cards.length > 1
+          ? "Tap the card or button below to flip to the next card ↻"
+          : "Your 2026 Tarot Wrapped is revealed ✦";
+      updateFlipControlsUI();
+
       if (!hasCelebrated) {
         hasCelebrated = true;
         peelSound.playConfettiCelebration();
@@ -1446,6 +1774,13 @@
       targetDepth = 0;
       strokeStartDepth = 0;
       lastSoundDepth = 0;
+      state.activeCardIndex = 0;
+      if (!isReceiverMode) {
+        syncCreatorInputsWithActiveCard();
+      }
+      renderTarotDOM();
+      updateFlipControlsUI();
+
       dragOrigin = { x: W, y: H };
       if (animFrameId) {
         cancelAnimationFrame(animFrameId);
@@ -1467,9 +1802,11 @@
     document.getElementById("resetPeelBtn").addEventListener("click", resetPeel);
 
     // =========================================================
-    // 7. EXPORT REVEALED TAROT CARD TO PNG
+    // 8. EXPORT CURRENTLY DISPLAYED TAROT CARD TO PNG
     // =========================================================
     document.getElementById("downloadBtn").addEventListener("click", () => {
+      const activeCard = state.cards[state.activeCardIndex];
+      const total = state.cards.length;
       const out = document.createElement("canvas");
       const scale = 3;
       out.width = W * scale;
@@ -1489,7 +1826,10 @@
       oCtx.fillStyle = "#5A554C";
       oCtx.font = "10px 'IBM Plex Mono', monospace";
       oCtx.textAlign = "left";
-      oCtx.fillText("ARCHIVE NO. 2026", 34, 44);
+      const archiveLabel = total > 1
+        ? `CARD ${state.activeCardIndex + 1} OF ${total} • 2026`
+        : "ARCHIVE NO. 2026";
+      oCtx.fillText(archiveLabel, 34, 44);
       oCtx.textAlign = "right";
       oCtx.fillText(`FROM: ${state.from}`, W - 34, 44);
 
@@ -1500,21 +1840,21 @@
       oCtx.textAlign = "center";
       oCtx.fillStyle = "#5A554C";
       oCtx.font = "600 13px 'Cormorant Garamond', serif";
-      oCtx.fillText(state.numeral, W / 2, 82);
+      oCtx.fillText(activeCard.numeral, W / 2, 82);
 
       oCtx.fillStyle = "#1C1B18";
       oCtx.font = "38px serif";
-      oCtx.fillText(state.symbol, W / 2, 128);
+      oCtx.fillText(activeCard.symbol, W / 2, 128);
 
       oCtx.font = "bold 23px 'Cormorant Garamond', serif";
-      oCtx.fillText(state.title, W / 2, 168);
+      oCtx.fillText(activeCard.title, W / 2, 168);
 
       oCtx.textAlign = "left";
       oCtx.font = "bold 16px 'Cormorant Garamond', serif";
       oCtx.fillText(`To: ${state.to}`, 34, 218);
 
       oCtx.font = "500 17px 'Cormorant Garamond', serif";
-      const words = state.message.split(" ");
+      const words = activeCard.message.split(" ");
       let line = "";
       let y = 246;
       const maxWidth = W - 68;
@@ -1541,10 +1881,11 @@
       oCtx.font = "600 10px 'IBM Plex Mono', monospace";
       oCtx.fillText(HARDCODED_BRAND, 34, H - 33);
       oCtx.textAlign = "right";
-      oCtx.fillText("✦", W - 34, H - 33);
+      oCtx.fillText(total > 1 ? `${state.activeCardIndex + 1}/${total} ✦` : "✦", W - 34, H - 33);
 
+      const suffix = total > 1 ? `-card-${state.activeCardIndex + 1}` : "";
       const link = document.createElement("a");
-      link.download = `2026-tarot-wrapped-${state.to.toLowerCase().replace(/\s+/g, "-")}.png`;
+      link.download = `2026-tarot-wrapped-${state.to.toLowerCase().replace(/\s+/g, "-")}${suffix}.png`;
       link.href = out.toDataURL("image/png");
       link.click();
     });
