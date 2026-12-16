@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hallomoco made you a wrapped messages of 2026</title>
+  <title>hallomoco made you a wrapped of 2026</title>
 
   <!-- Open Graph / WhatsApp / Social Link Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="2026 Tarot Wrapped by @hallomoco" />
-  <meta property="og:title" content="Hallomoco made you a wrapped messages of 2026" />
+  <meta property="og:title" content="hallomoco made you a wrapped of 2026" />
   <meta property="og:description" content="2026 is almost over — peel the seal to read your message." />
   <meta name="description" content="2026 is almost over — peel the seal to read your message." />
 
   <!-- Twitter Card Preview -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Hallomoco made you a wrapped messages of 2026" />
+  <meta name="twitter:title" content="hallomoco made you a wrapped of 2026" />
   <meta name="twitter:description" content="2026 is almost over — peel the seal to read your message." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -422,7 +422,7 @@
       line-height: 1.4;
     }
 
-    /* Card Stage with Directional 180-Degree 3D Flip */
+    /* Card Stage with Slower, Graceful Directional 3D Flip */
     .stage-wrapper {
       display: flex;
       flex-direction: column;
@@ -449,7 +449,7 @@
     }
 
     .card-perspective {
-      perspective: 1400px;
+      perspective: 1500px;
       width: 340px;
       height: 500px;
     }
@@ -459,7 +459,8 @@
       width: 100%;
       height: 100%;
       transform-style: preserve-3d;
-      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
     .card-flipper.no-transition {
@@ -726,7 +727,7 @@
           <button type="button" class="btn btn-secondary" id="copyBtn">Copy</button>
         </div>
         <div class="share-note">
-          When shared on WhatsApp, it automatically displays the preview: <strong>"Hallomoco made you a wrapped messages of 2026"</strong>.
+          When shared on WhatsApp, it automatically displays the preview: <strong>"hallomoco made you a wrapped of 2026"</strong>.
         </div>
       </div>
     </section>
@@ -862,7 +863,7 @@
     const STICKER_PALETTE = ["#B8432E", "#285245", "#274675", "#C98E2B", "#1C1B18"];
 
     // =========================================================
-    // 2. REALISTIC PAPER TEAR, CRISP PAPER PAGE-FLIP & CONFETTI AUDIO
+    // 2. MOBILE-SAFE AUDIO ENGINE (iOS / ANDROID / IN-APP BROWSER)
     // =========================================================
     class PeelAudioEngine {
       constructor() {
@@ -872,24 +873,17 @@
         this.softFlutterBuffer = null;
         this.lastPeelSoundTime = 0;
         this.isMuted = false;
+        this.isUnlocked = false;
       }
 
-      toggleMute() {
-        this.isMuted = !this.isMuted;
-        if (!this.isMuted) {
-          this.init();
-          this.playToggleBlip();
-        }
-        return this.isMuted;
-      }
-
-      init() {
-        if (this.isMuted) return;
+      createContextAndBuffers() {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
+          if (!AudioCtx) return false;
           this.ctx = new AudioCtx();
+        }
 
+        if (!this.paperTearBuffer && this.ctx) {
           const sampleRate = this.ctx.sampleRate;
           const length = Math.floor(sampleRate * 2.5);
 
@@ -911,7 +905,6 @@
             const white = Math.random() * 2 - 1;
             lp = lp + 0.16 * (white - lp);
 
-            // Crisp paper friction texture (high-frequency paper grain)
             const crispPaper = (white - prevWhite) * 0.55 + lp * 0.65;
             prevWhite = white;
 
@@ -926,20 +919,53 @@
             flutterData[i] = lp * 0.85;
           }
         }
-        if (this.ctx.state === "suspended") {
-          this.ctx.resume();
+        return Boolean(this.ctx);
+      }
+
+      // Synchronous mobile unlock inside touchstart / pointerdown / click
+      unlockMobileAudio() {
+        if (!this.createContextAndBuffers() || !this.ctx) return;
+
+        if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") {
+          this.ctx.resume().catch(() => {});
+        }
+
+        if (!this.isUnlocked) {
+          try {
+            const silentBuf = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+            const src = this.ctx.createBufferSource();
+            src.buffer = silentBuf;
+            src.connect(this.ctx.destination);
+            src.start(0);
+            this.isUnlocked = true;
+          } catch (e) {}
         }
       }
 
+      init() {
+        if (this.isMuted) return false;
+        this.unlockMobileAudio();
+        return Boolean(this.ctx);
+      }
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        if (!this.isMuted) {
+          this.unlockMobileAudio();
+          this.playToggleBlip();
+        }
+        return this.isMuted;
+      }
+
       playToggleBlip() {
-        if (this.isMuted || !this.ctx) return;
+        if (this.isMuted || !this.init()) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(523.25, now);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.04, now + 0.015);
+        gain.gain.linearRampToValueAtTime(0.05, now + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
@@ -947,72 +973,68 @@
         osc.stop(now + 0.15);
       }
 
-      // Crisp paper page-turn sound effect (kertas dibalik)
+      // Crisp paper page-turn sound effect matched to slower 1.25s flip
       playCardFlip() {
-        if (this.isMuted) return;
-        this.init();
-        if (!this.ctx || !this.paperFlipBuffer) return;
+        if (this.isMuted || !this.init() || !this.paperFlipBuffer) return;
 
         const now = this.ctx.currentTime;
 
-        // 1. Paper sliding & turning brush (gesekan kertas melengkung di udara)
+        // 1. Paper sliding & turning brush across 0.72s
         const slideSrc = this.ctx.createBufferSource();
         slideSrc.buffer = this.paperFlipBuffer;
 
         const slideHp = this.ctx.createBiquadFilter();
         slideHp.type = "highpass";
-        slideHp.frequency.setValueAtTime(520, now);
+        slideHp.frequency.setValueAtTime(480, now);
 
         const slideBp = this.ctx.createBiquadFilter();
         slideBp.type = "bandpass";
-        slideBp.frequency.setValueAtTime(1150, now);
-        slideBp.frequency.exponentialRampToValueAtTime(2200, now + 0.15);
-        slideBp.frequency.exponentialRampToValueAtTime(950, now + 0.36);
+        slideBp.frequency.setValueAtTime(1050, now);
+        slideBp.frequency.exponentialRampToValueAtTime(2100, now + 0.28);
+        slideBp.frequency.exponentialRampToValueAtTime(880, now + 0.68);
         slideBp.Q.setValueAtTime(1.1, now);
 
         const slideGain = this.ctx.createGain();
         slideGain.gain.setValueAtTime(0.001, now);
-        slideGain.gain.linearRampToValueAtTime(0.28, now + 0.06);
-        slideGain.gain.linearRampToValueAtTime(0.36, now + 0.16);
-        slideGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.38);
+        slideGain.gain.linearRampToValueAtTime(0.30, now + 0.12);
+        slideGain.gain.linearRampToValueAtTime(0.38, now + 0.32);
+        slideGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.72);
 
         slideSrc.connect(slideHp);
         slideHp.connect(slideBp);
         slideBp.connect(slideGain);
         slideGain.connect(this.ctx.destination);
-        slideSrc.start(now, 0.05, 0.40);
+        slideSrc.start(now, 0.05, 0.74);
 
-        // 2. Subtle cardstock page settle snap (kertas mendarat di sisi sebelahnya)
-        const snapTime = now + 0.24;
+        // 2. Cardstock settle touch at the end of turn
+        const snapTime = now + 0.52;
         const snapSrc = this.ctx.createBufferSource();
         snapSrc.buffer = this.paperFlipBuffer;
 
         const snapBp = this.ctx.createBiquadFilter();
         snapBp.type = "bandpass";
-        snapBp.frequency.setValueAtTime(1650, snapTime);
-        snapBp.Q.setValueAtTime(1.8, snapTime);
+        snapBp.frequency.setValueAtTime(1550, snapTime);
+        snapBp.Q.setValueAtTime(1.7, snapTime);
 
         const snapGain = this.ctx.createGain();
         snapGain.gain.setValueAtTime(0.001, snapTime);
-        snapGain.gain.linearRampToValueAtTime(0.22, snapTime + 0.015);
-        snapGain.gain.exponentialRampToValueAtTime(0.0008, snapTime + 0.13);
+        snapGain.gain.linearRampToValueAtTime(0.24, snapTime + 0.025);
+        snapGain.gain.exponentialRampToValueAtTime(0.0008, snapTime + 0.22);
 
         snapSrc.connect(snapBp);
         snapBp.connect(snapGain);
         snapGain.connect(this.ctx.destination);
-        snapSrc.start(snapTime, 0.8, 0.14);
+        snapSrc.start(snapTime, 0.8, 0.24);
       }
 
       playPeelGrain(deltaProgress, currentProgress) {
-        if (this.isMuted) return;
-        this.init();
-        if (!this.ctx || !this.paperTearBuffer) return;
+        if (this.isMuted || !this.init() || !this.paperTearBuffer) return;
 
         const now = this.ctx.currentTime;
         if (now - this.lastPeelSoundTime < 0.048) return;
         this.lastPeelSoundTime = now;
 
-        const speed = Math.min(1, Math.max(0.28, deltaProgress * 46));
+        const speed = Math.min(1, Math.max(0.32, deltaProgress * 46));
         const duration = 0.085 + Math.random() * 0.045;
 
         const src = this.ctx.createBufferSource();
@@ -1035,7 +1057,7 @@
         lpFilter.Q.setValueAtTime(0.7, now);
 
         const gain = this.ctx.createGain();
-        const peakGain = 0.34 * speed;
+        const peakGain = 0.36 * speed;
         gain.gain.setValueAtTime(0.0008, now);
         gain.gain.linearRampToValueAtTime(peakGain, now + 0.016);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
@@ -1050,9 +1072,7 @@
       }
 
       playConfettiCelebration() {
-        if (this.isMuted) return;
-        this.init();
-        if (!this.ctx) return;
+        if (this.isMuted || !this.init()) return;
 
         const now = this.ctx.currentTime;
 
@@ -1094,7 +1114,7 @@
           harmGain.gain.setValueAtTime(0.12, startTime);
 
           noteGain.gain.setValueAtTime(0.0005, startTime);
-          noteGain.gain.linearRampToValueAtTime(0.068 - idx * 0.006, startTime + 0.025);
+          noteGain.gain.linearRampToValueAtTime(0.072 - idx * 0.006, startTime + 0.025);
           noteGain.gain.exponentialRampToValueAtTime(0.0005, startTime + noteDur);
 
           osc.connect(noteGain);
@@ -1111,6 +1131,27 @@
     }
 
     const peelSound = new PeelAudioEngine();
+
+    // Global mobile audio unlock listeners (captures first tap anywhere on screen)
+    ["touchstart", "pointerdown", "mousedown", "keydown"].forEach((evtName) => {
+      window.addEventListener(
+        evtName,
+        () => {
+          if (!peelSound.isMuted) {
+            peelSound.unlockMobileAudio();
+          }
+        },
+        { passive: true, capture: true }
+      );
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && !peelSound.isMuted && peelSound.ctx) {
+        if (peelSound.ctx.state === "suspended" || peelSound.ctx.state === "interrupted") {
+          peelSound.ctx.resume().catch(() => {});
+        }
+      }
+    });
 
     // Speaker Button UI Binding
     const soundToggleBtn = document.getElementById("soundToggleBtn");
@@ -1226,18 +1267,17 @@
     }
 
     // =========================================================
-    // 4. DIRECTIONAL 3D CARD FLIP (RIGHT-TO-LEFT NEXT, LEFT-TO-RIGHT RETURN)
+    // 4. DIRECTIONAL 3D CARD FLIP (SLOWER 1.25s TRANSITION)
     // =========================================================
     const cardPerspective = document.getElementById("cardPerspective");
     const cardFlipper = document.getElementById("cardFlipper");
     const flipNavRow = document.getElementById("flipNavRow");
     const flipNextCardBtn = document.getElementById("flipNextCardBtn");
 
-    let currentFlipAngle = 0; // Tracks cumulative rotation: -180deg per forward step, +180deg when returning to Card 1
+    let currentFlipAngle = 0;
     let isFlippingAnim = false;
 
     function isBackFaceVisible() {
-      // Every odd multiple of 180deg (e.g. -180, -540, 180) shows the back face
       const steps = Math.round(Math.abs(currentFlipAngle) / 180);
       return steps % 2 === 1;
     }
@@ -1297,9 +1337,6 @@
       isFlippingAnim = true;
       peelSound.playCardFlip();
 
-      // Determine direction:
-      // Moving forward (e.g., Card 1 -> 2 -> 3) flips right-to-left (-180deg).
-      // Returning to Card 1 from the last card (or moving backward) flips left-to-right (+180deg).
       const isReturningToFirst =
         targetIdx === 0 && state.activeCardIndex === state.cards.length - 1;
       const isMovingBackward =
@@ -1308,7 +1345,6 @@
       const deltaAngle = isMovingBackward ? 180 : -180;
       currentFlipAngle += deltaAngle;
 
-      // Populate the opposite physical face BEFORE rotating
       const incomingPrefix = isBackFaceVisible() ? "back" : "front";
       populateFace(incomingPrefix, targetIdx);
 
@@ -1322,7 +1358,7 @@
 
       setTimeout(() => {
         isFlippingAnim = false;
-      }, 780);
+      }, 1250);
     }
 
     function triggerFlipToNextCard() {
@@ -1603,7 +1639,7 @@
 
     function onPointerDown(e) {
       if (isPeeled) return;
-      peelSound.init();
+      peelSound.unlockMobileAudio();
       isDragging = true;
       const pos = getPointerCoords(e);
       pointerDownPos = pos;
@@ -1618,6 +1654,7 @@
 
       strokeStartDepth = currentDepth;
       targetDepth = Math.min(0.95, strokeStartDepth + 0.03);
+      peelSound.playPeelGrain(0.015, currentDepth);
       ensureLoopRunning();
     }
 
@@ -1671,7 +1708,6 @@
       lastSoundDepth = 0;
       state.activeCardIndex = 0;
 
-      // Reset flipper angle to 0deg without transition so front cover is on top
       currentFlipAngle = 0;
       isFlippingAnim = false;
       cardFlipper.classList.add("no-transition");
