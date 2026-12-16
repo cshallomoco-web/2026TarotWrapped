@@ -1,3 +1,17 @@
+Kedua penyesuaian sudah diterapkan pada kode terbaru di bawah ini:
+
+1. **Arah 3D Card Flip Satu Arah yang Konsisten (`rotateY` Berjenjang)**:
+* **Maju ke kartu berikutnya** (Kartu 1 → Kartu 2 → Kartu 3): Kartu selalu berputar 180° dari sisi **kanan** ke kiri (`flipAngle -= 180`).
+* **Kembali dari kartu terakhir ke Kartu 1** (Kartu 3 → Kartu 1): Kartu berputar balik 180° dari sisi **kiri** ke kanan (`flipAngle += 180`), sehingga terasa seperti membuka dan menutup lembaran kartu secara alami.
+* Posisi `rotateY` sisi depan (`0deg`) dan sisi belakang (`180deg`) selalu terjaga agar teks tidak pernah terbalik cermin (*mirror*).
+
+
+2. **Sound Effect Kertas Dibalik (*Crisp Paper Page-Turn*)**:
+* Suara *flip* kini dirancang menyerupai gesekan dan kibasan kertas tebal saat dibalik (*crisp paper page-turn*): kombinasi tekstur serat kertas frekuensi menengah-tinggi (`1100Hz`–`2400Hz`) dengan *flick* lembut di pertengahan rotasi kartu.
+
+
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -422,7 +436,7 @@
       line-height: 1.4;
     }
 
-    /* Card Stage with Smooth 180-Degree 3D Flip */
+    /* Card Stage with Directional 180-Degree 3D Flip */
     .stage-wrapper {
       display: flex;
       flex-direction: column;
@@ -462,10 +476,6 @@
       transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .card-flipper.flipped {
-      transform: rotateY(180deg);
-    }
-
     .card-flipper.no-transition {
       transition: none !important;
     }
@@ -498,7 +508,7 @@
       cursor: pointer;
     }
 
-    /* Revealed Tarot Card Layout (Used on both Front and Back faces) */
+    /* Revealed Tarot Card Layout */
     .tarot-revealed {
       position: absolute;
       inset: 0;
@@ -735,7 +745,7 @@
       </div>
     </section>
 
-    <!-- INTERACTIVE PEEL-OFF & 180° 3D FLIP CARD STAGE -->
+    <!-- INTERACTIVE PEEL-OFF & DIRECTIONAL 3D FLIP CARD STAGE -->
     <section class="stage-wrapper">
       <div class="peel-hint" id="peelHint">Peel slowly from any corner to reveal ↓</div>
 
@@ -866,12 +876,13 @@
     const STICKER_PALETTE = ["#B8432E", "#285245", "#274675", "#C98E2B", "#1C1B18"];
 
     // =========================================================
-    // 2. REALISTIC SOFT PAPER TEAR, CARD FLIP & CONFETTI AUDIO
+    // 2. REALISTIC PAPER TEAR, CRISP PAPER PAGE-FLIP & CONFETTI AUDIO
     // =========================================================
     class PeelAudioEngine {
       constructor() {
         this.ctx = null;
         this.paperTearBuffer = null;
+        this.paperFlipBuffer = null;
         this.softFlutterBuffer = null;
         this.lastPeelSoundTime = 0;
         this.isMuted = false;
@@ -899,16 +910,24 @@
           this.paperTearBuffer = this.ctx.createBuffer(1, length, sampleRate);
           const tearData = this.paperTearBuffer.getChannelData(0);
 
+          this.paperFlipBuffer = this.ctx.createBuffer(1, length, sampleRate);
+          const flipData = this.paperFlipBuffer.getChannelData(0);
+
           this.softFlutterBuffer = this.ctx.createBuffer(1, length, sampleRate);
           const flutterData = this.softFlutterBuffer.getChannelData(0);
 
           let lp = 0;
+          let prevWhite = 0;
           let fiberEnv = 0;
           let fiberTimer = 0;
 
           for (let i = 0; i < length; i++) {
             const white = Math.random() * 2 - 1;
             lp = lp + 0.16 * (white - lp);
+
+            // Crisp paper friction texture (high-frequency paper grain)
+            const crispPaper = (white - prevWhite) * 0.55 + lp * 0.65;
+            prevWhite = white;
 
             if (fiberTimer <= 0) {
               fiberTimer = Math.floor(sampleRate * (0.003 + Math.random() * 0.011));
@@ -917,6 +936,7 @@
             fiberTimer--;
 
             tearData[i] = lp * fiberEnv * 1.65;
+            flipData[i] = crispPaper;
             flutterData[i] = lp * 0.85;
           }
         }
@@ -941,31 +961,60 @@
         osc.stop(now + 0.15);
       }
 
+      // Crisp paper page-turn sound effect (kertas dibalik)
       playCardFlip() {
         if (this.isMuted) return;
         this.init();
-        if (!this.ctx || !this.softFlutterBuffer) return;
+        if (!this.ctx || !this.paperFlipBuffer) return;
 
         const now = this.ctx.currentTime;
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.softFlutterBuffer;
 
-        const bp = this.ctx.createBiquadFilter();
-        bp.type = "bandpass";
-        bp.frequency.setValueAtTime(460, now);
-        bp.frequency.exponentialRampToValueAtTime(1180, now + 0.18);
-        bp.frequency.exponentialRampToValueAtTime(480, now + 0.42);
-        bp.Q.setValueAtTime(1.35, now);
+        // 1. Paper sliding & turning brush (gesekan kertas melengkung di udara)
+        const slideSrc = this.ctx.createBufferSource();
+        slideSrc.buffer = this.paperFlipBuffer;
 
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.24, now + 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.44);
+        const slideHp = this.ctx.createBiquadFilter();
+        slideHp.type = "highpass";
+        slideHp.frequency.setValueAtTime(520, now);
 
-        src.connect(bp);
-        bp.connect(gain);
-        gain.connect(this.ctx.destination);
-        src.start(now, 0.2, 0.45);
+        const slideBp = this.ctx.createBiquadFilter();
+        slideBp.type = "bandpass";
+        slideBp.frequency.setValueAtTime(1150, now);
+        slideBp.frequency.exponentialRampToValueAtTime(2200, now + 0.15);
+        slideBp.frequency.exponentialRampToValueAtTime(950, now + 0.36);
+        slideBp.Q.setValueAtTime(1.1, now);
+
+        const slideGain = this.ctx.createGain();
+        slideGain.gain.setValueAtTime(0.001, now);
+        slideGain.gain.linearRampToValueAtTime(0.28, now + 0.06);
+        slideGain.gain.linearRampToValueAtTime(0.36, now + 0.16);
+        slideGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.38);
+
+        slideSrc.connect(slideHp);
+        slideHp.connect(slideBp);
+        slideBp.connect(slideGain);
+        slideGain.connect(this.ctx.destination);
+        slideSrc.start(now, 0.05, 0.40);
+
+        // 2. Subtle cardstock page settle snap (kertas mendarat di sisi sebelahnya)
+        const snapTime = now + 0.24;
+        const snapSrc = this.ctx.createBufferSource();
+        snapSrc.buffer = this.paperFlipBuffer;
+
+        const snapBp = this.ctx.createBiquadFilter();
+        snapBp.type = "bandpass";
+        snapBp.frequency.setValueAtTime(1650, snapTime);
+        snapBp.Q.setValueAtTime(1.8, snapTime);
+
+        const snapGain = this.ctx.createGain();
+        snapGain.gain.setValueAtTime(0.001, snapTime);
+        snapGain.gain.linearRampToValueAtTime(0.22, snapTime + 0.015);
+        snapGain.gain.exponentialRampToValueAtTime(0.0008, snapTime + 0.13);
+
+        snapSrc.connect(snapBp);
+        snapBp.connect(snapGain);
+        snapGain.connect(this.ctx.destination);
+        snapSrc.start(snapTime, 0.8, 0.14);
       }
 
       playPeelGrain(deltaProgress, currentProgress) {
@@ -1191,15 +1240,21 @@
     }
 
     // =========================================================
-    // 4. DUAL-FACE 180° 3D CARD FLIP RENDERING
+    // 4. DIRECTIONAL 3D CARD FLIP (RIGHT-TO-LEFT NEXT, LEFT-TO-RIGHT RETURN)
     // =========================================================
     const cardPerspective = document.getElementById("cardPerspective");
     const cardFlipper = document.getElementById("cardFlipper");
     const flipNavRow = document.getElementById("flipNavRow");
     const flipNextCardBtn = document.getElementById("flipNextCardBtn");
 
-    let isFlippedState = false; // false = showing front face (0deg), true = showing back face (180deg)
+    let currentFlipAngle = 0; // Tracks cumulative rotation: -180deg per forward step, +180deg when returning to Card 1
     let isFlippingAnim = false;
+
+    function isBackFaceVisible() {
+      // Every odd multiple of 180deg (e.g. -180, -540, 180) shows the back face
+      const steps = Math.round(Math.abs(currentFlipAngle) / 180);
+      return steps % 2 === 1;
+    }
 
     function populateFace(prefix, cardIdx) {
       const total = state.cards.length;
@@ -1231,8 +1286,12 @@
       if (total > 1 && isPeeled) {
         flipNavRow.classList.add("visible");
         cardPerspective.classList.add("can-click-flip");
-        const nextNum = ((cur + 1) % total) + 1;
-        flipNextCardBtn.textContent = `Flip to Card ${nextNum} of ${total} ↻`;
+
+        if (cur === total - 1) {
+          flipNextCardBtn.textContent = `↺ Flip Back to Card 1 of ${total}`;
+        } else {
+          flipNextCardBtn.textContent = `Flip to Card ${cur + 2} of ${total} ↻`;
+        }
       } else {
         flipNavRow.classList.remove("visible");
         cardPerspective.classList.remove("can-click-flip");
@@ -1240,7 +1299,7 @@
     }
 
     function renderActiveCardToCurrentFace() {
-      const visiblePrefix = isFlippedState ? "back" : "front";
+      const visiblePrefix = isBackFaceVisible() ? "back" : "front";
       populateFace(visiblePrefix, state.activeCardIndex);
       updateFlipControlsUI();
     }
@@ -1252,14 +1311,23 @@
       isFlippingAnim = true;
       peelSound.playCardFlip();
 
-      // Prepare the opposite physical face with the target card BEFORE rotating 180deg
-      const incomingPrefix = isFlippedState ? "front" : "back";
+      // Determine direction:
+      // Moving forward (e.g., Card 1 -> 2 -> 3) flips right-to-left (-180deg).
+      // Returning to Card 1 from the last card (or moving backward) flips left-to-right (+180deg).
+      const isReturningToFirst =
+        targetIdx === 0 && state.activeCardIndex === state.cards.length - 1;
+      const isMovingBackward =
+        isReturningToFirst || (targetIdx < state.activeCardIndex && !(state.activeCardIndex === state.cards.length - 1 && targetIdx === 0));
+
+      const deltaAngle = isMovingBackward ? 180 : -180;
+      currentFlipAngle += deltaAngle;
+
+      // Populate the opposite physical face BEFORE rotating
+      const incomingPrefix = isBackFaceVisible() ? "back" : "front";
       populateFace(incomingPrefix, targetIdx);
 
       state.activeCardIndex = targetIdx;
-      isFlippedState = !isFlippedState;
-
-      cardFlipper.classList.toggle("flipped", isFlippedState);
+      cardFlipper.style.transform = `rotateY(${currentFlipAngle}deg)`;
       updateFlipControlsUI();
 
       if (!isReceiverMode) {
@@ -1617,12 +1685,12 @@
       lastSoundDepth = 0;
       state.activeCardIndex = 0;
 
-      // Snap flipper back to front face without animation so peel canvas is on top
-      isFlippedState = false;
+      // Reset flipper angle to 0deg without transition so front cover is on top
+      currentFlipAngle = 0;
       isFlippingAnim = false;
       cardFlipper.classList.add("no-transition");
-      cardFlipper.classList.remove("flipped");
-      void cardFlipper.offsetWidth; // Force reflow
+      cardFlipper.style.transform = "rotateY(0deg)";
+      void cardFlipper.offsetWidth;
       cardFlipper.classList.remove("no-transition");
 
       populateFace("front", 0);
@@ -1984,3 +2052,5 @@
   </script>
 </body>
 </html>
+
+```
