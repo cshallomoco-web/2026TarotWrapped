@@ -437,6 +437,7 @@
       font-weight: 600;
       color: var(--ink-muted);
       text-align: center;
+      transition: color 0.2s ease;
     }
 
     .peel-hint {
@@ -465,6 +466,10 @@
 
     .card-flipper.no-transition {
       transition: none !important;
+    }
+
+    .card-flipper.bump-transition {
+      transition: transform 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97) !important;
     }
 
     .card-face {
@@ -922,7 +927,6 @@
         return Boolean(this.ctx);
       }
 
-      // Synchronous mobile unlock inside touchstart / pointerdown / click
       unlockMobileAudio() {
         if (!this.createContextAndBuffers() || !this.ctx) return;
 
@@ -973,13 +977,35 @@
         osc.stop(now + 0.15);
       }
 
+      // Soft paper bump when reaching the end/beginning of the deck
+      playCardBump() {
+        if (this.isMuted || !this.init() || !this.paperFlipBuffer) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.paperFlipBuffer;
+
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(620, now);
+        bp.Q.setValueAtTime(1.4, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+
+        src.connect(bp);
+        bp.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now, 0.4, 0.16);
+      }
+
       // Crisp paper page-turn sound effect matched to slower 1.25s flip
       playCardFlip() {
         if (this.isMuted || !this.init() || !this.paperFlipBuffer) return;
 
         const now = this.ctx.currentTime;
 
-        // 1. Paper sliding & turning brush across 0.72s
         const slideSrc = this.ctx.createBufferSource();
         slideSrc.buffer = this.paperFlipBuffer;
 
@@ -1006,7 +1032,6 @@
         slideGain.connect(this.ctx.destination);
         slideSrc.start(now, 0.05, 0.74);
 
-        // 2. Cardstock settle touch at the end of turn
         const snapTime = now + 0.52;
         const snapSrc = this.ctx.createBufferSource();
         snapSrc.buffer = this.paperFlipBuffer;
@@ -1132,7 +1157,6 @@
 
     const peelSound = new PeelAudioEngine();
 
-    // Global mobile audio unlock listeners (captures first tap anywhere on screen)
     ["touchstart", "pointerdown", "mousedown", "keydown"].forEach((evtName) => {
       window.addEventListener(
         evtName,
@@ -1267,12 +1291,13 @@
     }
 
     // =========================================================
-    // 4. DIRECTIONAL 3D CARD FLIP (SLOWER 1.25s TRANSITION)
+    // 4. DIRECTIONAL 3D CARD FLIP + END-OF-READING BUMP EFFECT
     // =========================================================
     const cardPerspective = document.getElementById("cardPerspective");
     const cardFlipper = document.getElementById("cardFlipper");
     const flipNavRow = document.getElementById("flipNavRow");
     const flipNextCardBtn = document.getElementById("flipNextCardBtn");
+    const peelHintEl = document.getElementById("peelHint");
 
     let currentFlipAngle = 0;
     let isFlippingAnim = false;
@@ -1305,6 +1330,20 @@
       }
     }
 
+    function updateDefaultHint() {
+      if (!isPeeled) return;
+      const total = state.cards.length;
+      if (total <= 1) {
+        peelHintEl.textContent = "Your 2026 Tarot Wrapped is revealed ✦";
+      } else if (state.activeCardIndex === total - 1) {
+        peelHintEl.textContent = "End of reading — tap left to go back or use the button below";
+      } else if (state.activeCardIndex === 0) {
+        peelHintEl.textContent = "Tap the right side of the card to flip next →";
+      } else {
+        peelHintEl.textContent = "← Tap left for previous • Tap right for next →";
+      }
+    }
+
     function updateFlipControlsUI() {
       const total = state.cards.length;
       const cur = state.activeCardIndex;
@@ -1322,12 +1361,40 @@
         flipNavRow.classList.remove("visible");
         cardPerspective.classList.remove("can-click-flip");
       }
+      updateDefaultHint();
     }
 
     function renderActiveCardToCurrentFace() {
       const visiblePrefix = isBackFaceVisible() ? "back" : "front";
       populateFace(visiblePrefix, state.activeCardIndex);
       updateFlipControlsUI();
+    }
+
+    // Rubber-band "mentok" bounce when user taps right on last card or left on first card
+    function triggerEdgeBump(direction) {
+      if (isFlippingAnim) return;
+      isFlippingAnim = true;
+      peelSound.playCardBump();
+
+      const tilt = direction === "end" ? -18 : 18;
+      cardFlipper.classList.add("bump-transition");
+      cardFlipper.style.transform = `rotateY(${currentFlipAngle + tilt}deg)`;
+
+      if (direction === "end") {
+        peelHintEl.textContent = "You’ve reached the end of reading — use the button below to restart ↺";
+      } else {
+        peelHintEl.textContent = "You’re on the first card — tap right to continue →";
+      }
+      peelHintEl.style.color = "var(--accent)";
+
+      setTimeout(() => {
+        cardFlipper.style.transform = `rotateY(${currentFlipAngle}deg)`;
+        setTimeout(() => {
+          cardFlipper.classList.remove("bump-transition");
+          isFlippingAnim = false;
+          peelHintEl.style.color = "";
+        }, 280);
+      }, 240);
     }
 
     function flipToTargetIndex(targetIdx) {
@@ -1361,15 +1428,33 @@
       }, 1250);
     }
 
-    function triggerFlipToNextCard() {
+    function triggerFlipFromButton() {
       const nextIdx = (state.activeCardIndex + 1) % state.cards.length;
       flipToTargetIndex(nextIdx);
     }
 
-    flipNextCardBtn.addEventListener("click", triggerFlipToNextCard);
-    cardPerspective.addEventListener("click", () => {
-      if (isPeeled && state.cards.length > 1) {
-        triggerFlipToNextCard();
+    flipNextCardBtn.addEventListener("click", triggerFlipFromButton);
+
+    // Card tap navigation: left half goes back, right half goes next (or bumps at the end)
+    cardPerspective.addEventListener("click", (e) => {
+      if (!isPeeled || state.cards.length <= 1 || isFlippingAnim) return;
+
+      const rect = cardPerspective.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const isLeftSide = clickX < rect.width / 2;
+
+      if (isLeftSide) {
+        if (state.activeCardIndex > 0) {
+          flipToTargetIndex(state.activeCardIndex - 1);
+        } else {
+          triggerEdgeBump("start");
+        }
+      } else {
+        if (state.activeCardIndex < state.cards.length - 1) {
+          flipToTargetIndex(state.activeCardIndex + 1);
+        } else {
+          triggerEdgeBump("end");
+        }
       }
     });
 
@@ -1476,10 +1561,6 @@
     function onCardFullyRevealed() {
       isPeeled = true;
       canvas.classList.add("peeled-done");
-      document.getElementById("peelHint").textContent =
-        state.cards.length > 1
-          ? "Tap the card or button below to flip to the next card ↻"
-          : "Your 2026 Tarot Wrapped is revealed ✦";
       updateFlipControlsUI();
 
       if (!hasCelebrated) {
@@ -1510,8 +1591,7 @@
       }
 
       const pct = Math.min(99, Math.round(currentDepth * 100));
-      document.getElementById("peelHint").textContent =
-        `Peeled ${pct}% — keep peeling slowly`;
+      peelHintEl.textContent = `Peeled ${pct}% — keep peeling slowly`;
 
       const oppX = dragOrigin.x === 0 ? W : 0;
       const oppY = dragOrigin.y === 0 ? H : 0;
@@ -1688,8 +1768,7 @@
       if (targetDepth < 0.07) {
         hasStartedPeel = false;
         targetDepth = 0;
-        document.getElementById("peelHint").textContent =
-          "Peel slowly from any corner to reveal ↓";
+        peelHintEl.textContent = "Peel slowly from any corner to reveal ↓";
       } else if (targetDepth < 0.90) {
         targetDepth = Math.max(0.08, targetDepth - 0.03);
       }
@@ -1730,8 +1809,8 @@
         cancelAnimationFrame(animFrameId);
         animFrameId = null;
       }
-      document.getElementById("peelHint").textContent =
-        "Peel slowly from any corner to reveal ↓";
+      peelHintEl.style.color = "";
+      peelHintEl.textContent = "Peel slowly from any corner to reveal ↓";
       canvas.classList.remove("peeled-done");
       drawSticker();
     }
